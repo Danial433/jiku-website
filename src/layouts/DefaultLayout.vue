@@ -1,41 +1,45 @@
 <template>
-  <div class="min-h-screen text-text relative overflow-hidden jiku-bg">
+  <!--
+    The desktop. The wallpaper comes from the Display Properties theme (body styles
+    and [data-theme] tokens in main.css). .on-desktop gives text that sits straight
+    on the wallpaper the theme's desktop ink; windows and cards set their own ink.
+  -->
+  <div class="on-desktop relative min-h-screen overflow-x-clip">
+    <h1 class="sr-only">Jiku Labs</h1>
     <JikuParticles />
     <EntranceOverlay />
-    <BackgroundMusic />
 
-    <NavigationComponent :top="true" />
+    <!-- Taskbar also hosts BackgroundMusic, so the music survives route changes. -->
+    <TaskbarComponent />
+    <DisplayProperties />
 
-    <div class="absolute inset-0 pointer-events-none opacity-40">
-      <div class="absolute top-20 left-10 w-72 h-72 bg-primary/30 rounded-full blur-3xl"></div>
-      <div class="absolute top-40 right-20 w-96 h-96 bg-white/40 rounded-full blur-3xl"></div>
-      <div class="absolute bottom-20 left-1/3 w-80 h-80 bg-accent/20 rounded-full blur-3xl"></div>
-    </div>
+    <!-- Lucky Star desktop companions (floating layer, 1024px and wider). -->
+    <DesktopCompanions />
 
-    <div class="relative z-10">
+    <!-- Bottom padding keeps content and footer clear of the fixed taskbar (48px / 40px). -->
+    <!--
+      .desktop-content lets clicks pass through its empty margins to the
+      companions underneath; its children (pages, footer) take the pointer.
+    -->
+    <div class="desktop-content relative z-10 pb-12 sm:pb-10">
+      <DesktopIcons />
       <RouterView />
+      <CompanionShelf />
     </div>
 
-    <div class="relative z-10">
-      <FooterComp />
-    </div>
+    <!-- Jiku OS app windows (one per app), over the desktop, under the taskbar. -->
+    <AppDesktop />
   </div>
 </template>
 
 <script setup>
 import { RouterView } from "vue-router";
-import FooterComp from "@/components/FooterComp.vue";
-import NavigationComponent from "@/components/NavigationComponent.vue";
+import AppDesktop from "@/components/AppDesktop.vue";
+import TaskbarComponent from "@/components/TaskbarComponent.vue";
 import JikuParticles from "@/components/JikuParticles.vue";
 import EntranceOverlay from "@/components/EntranceOverlay.vue";
-import BackgroundMusic from "../components/BackgroundMusic.vue";
+import DesktopIcons from "@/components/DesktopIcons.vue";
+import DisplayProperties from "@/components/DisplayProperties.vue";
+import DesktopCompanions from "@/components/companions/DesktopCompanions.vue";
+import CompanionShelf from "@/components/companions/CompanionShelf.vue";
 </script>
-
-<style scoped>
-.jiku-bg {
-  background:
-    radial-gradient(circle at 20% 15%, rgba(126, 217, 173, 0.35), transparent 30%),
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.45), transparent 25%),
-    linear-gradient(135deg, #eafff4 0%, #c9f2df 55%, #baf0d5 100%);
-}
-</style>

@@ -9,6 +9,128 @@ export const text = {
       lab: "Lab"
     },
 
+    window: {
+      minimize: "Réduire la fenêtre",
+      restore: "Restaurer la fenêtre",
+      close: "Fermer la fenêtre",
+      maximize: "Agrandir la fenêtre",
+      unmaximize: "Rétablir la taille de la fenêtre"
+    },
+
+    companions: {
+      menuButton: "Compagnons du bureau",
+      menuTitle: "Compagnons",
+      shelf: "Compagnons du bureau",
+      clock: "Horloge Konata",
+      calendar: "Calendrier Lucky Star",
+      dancer: "Konata qui danse",
+      dancerArt: "Konata danse en uniforme scolaire",
+      moveHint: "Faites glisser, ou utilisez les flèches pour déplacer (Maj pour aller plus vite).",
+      hideClock: "Masquer l’horloge",
+      hideCalendar: "Masquer le calendrier",
+      nextMonth: "Mois suivant",
+      previousMonth: "Mois précédent",
+      backToToday: "Revenir à aujourd’hui",
+      pauseDancer: "Mettre la danse en pause",
+      playDancer: "Relancer la danse",
+      showClock: "Horloge",
+      showCalendar: "Calendrier",
+      showDancer: "Danseuse",
+      keepOnTop: "Toujours au premier plan",
+      changePicture: "Changer l’image du calendrier",
+      resetLayout: "Réinitialiser la disposition"
+    },
+
+    explorer: {
+      back: "Précédent",
+      address: "Adresse",
+      folders: "Dossiers",
+      desktop: "Bureau",
+      myComputer: "Poste de travail",
+      objects: "{n} objet(s)",
+      openHint: "Double-cliquez ou faites Entrée pour ouvrir. Retour arrière pour revenir.",
+      log: "Journal",
+      status: "État",
+      type: "Type",
+      progress: "Progression",
+      learned: "Appris"
+    },
+
+    desktop: {
+      label: "Bureau",
+      home: "Accueil",
+      hobbies: "Hobbies.exe",
+      chatroom: "ChatRoom.exe",
+      projects: "Projets",
+      display: "Propriétés d’affichage",
+      iconHint: "Appuyez ou faites Entrée pour ouvrir.",
+      iconHintFloating: "Double-cliquez ou faites Entrée pour ouvrir. Faites glisser, ou utilisez les flèches, pour déplacer.",
+      displayMenu: "Propriétés d’affichage…",
+      restoreAll: "Rouvrir toutes les fenêtres",
+      restore: "Rouvrir",
+      minimizedLabel: "Fenêtres réduites",
+      dialogTitle: "Propriétés d’affichage",
+      wallpaper: "Papier peint et thème",
+      preview: "Aperçu du thème sélectionné",
+      ok: "OK",
+      cancel: "Annuler",
+      apply: "Appliquer",
+      themes: {
+        "lucky-star": {
+          name: "Lucky Star à carreaux",
+          description: "Des carreaux roses et des barres de titre prune, comme sur mon bureau."
+        },
+        "sakura-mint": {
+          name: "Sakura Mint",
+          description: "Le bureau d’origine : menthe douce et barres de titre vert forêt."
+        },
+        "classic-teal": {
+          name: "Sarcelle classique",
+          description: "Le fond sarcelle des vieux PC, avec des barres de titre bleu marine."
+        },
+        "twilight-shrine": {
+          name: "Sanctuaire au crépuscule",
+          description: "Un ciel du soir au-dessus du sanctuaire, parsemé de petites étoiles."
+        },
+        "blossom-cream": {
+          name: "Crème de fleurs",
+          description: "Crème chaude avec des pois de pétales roses et des barres de titre framboise."
+        }
+      }
+    },
+
+    // Jiku OS welcome dialog (EntranceOverlay.vue)
+    entrance: {
+      title: "Bienvenue sur mon bureau.",
+      message: "Entre et jette un œil.",
+      enter: "Entrer sur le bureau",
+      identify: "Code d'identité…",
+      codeLabel: "Code d'identité",
+      verify: "Vérifier",
+      checking: "Vérification…",
+      cancel: "Annuler",
+      invalid: "Code d'identité invalide.",
+      unreachable: "Impossible de vérifier l'identité pour le moment."
+    },
+    taskbar: {
+      label: "Barre des tâches",
+      launcher: "Jiku",
+      menuLabel: "Menu Jiku Labs",
+      menuBanner: "Jiku Labs",
+      home: "Accueil",
+      hobbies: "Loisirs",
+      chatroom: "ChatRoom",
+      programs: "Programmes",
+      settings: "Paramètres",
+      running: "Fenêtres ouvertes",
+      tray: "Zone de notification",
+      musicOn: "Musique : On",
+      musicOff: "Musique : Off",
+      musicLabel: "Musique de fond",
+      switchLanguage: "Passer en anglais",
+      clock: "Heure actuelle"
+    },
+
     hero: {
       nickname: "[ Jiku ]",
       fullName: "/ loserjiku",
@@ -73,6 +195,7 @@ export const text = {
 
       projects: [
         {
+          id: "jiku-labs", // stable key for icons (not translated)
           log: "LOG 001",
           status: "ACTIVE",
           type: "Personal Website",
@@ -96,6 +219,7 @@ export const text = {
         },
 
         {
+          id: "thales", // stable key for icons (not translated)
           log: "LOG 002",
           status: "IN PROGRESS",
           type: "Web + Raspberry Pi",
@@ -118,6 +242,7 @@ export const text = {
         },
 
         {
+          id: "lorafireguard", // stable key for icons (not translated)
           log: "LOG 003",
           status: "PROTOTYPE",
           type: "IoT Project",
@@ -140,6 +265,7 @@ export const text = {
         },
 
         {
+          id: "mini-assistant-sante", // stable key for icons (not translated)
           log: "LOG 004",
           status: "COMPLETED",
           type: "Embedded System",
@@ -245,6 +371,128 @@ export const text = {
       lab: "Lab"
     },
 
+    window: {
+      minimize: "Minimize window",
+      restore: "Restore window",
+      close: "Close window",
+      maximize: "Maximize window",
+      unmaximize: "Restore window size"
+    },
+
+    companions: {
+      menuButton: "Desktop companions",
+      menuTitle: "Companions",
+      shelf: "Desktop companions",
+      clock: "Konata clock",
+      calendar: "Lucky Star calendar",
+      dancer: "Dancing Konata",
+      dancerArt: "Konata dancing in her school uniform",
+      moveHint: "Drag, or use the arrow keys to move (hold Shift to move faster).",
+      hideClock: "Hide clock",
+      hideCalendar: "Hide calendar",
+      nextMonth: "Next month",
+      previousMonth: "Previous month",
+      backToToday: "Back to today",
+      pauseDancer: "Pause the dance",
+      playDancer: "Play the dance",
+      showClock: "Clock",
+      showCalendar: "Calendar",
+      showDancer: "Dancer",
+      keepOnTop: "Keep on top",
+      changePicture: "Change calendar picture",
+      resetLayout: "Reset layout"
+    },
+
+    explorer: {
+      back: "Back",
+      address: "Address",
+      folders: "Folders",
+      desktop: "Desktop",
+      myComputer: "My Computer",
+      objects: "{n} object(s)",
+      openHint: "Double-click or press Enter to open. Backspace goes back.",
+      log: "Log",
+      status: "Status",
+      type: "Type",
+      progress: "Progress",
+      learned: "Learned"
+    },
+
+    desktop: {
+      label: "Desktop",
+      home: "Home",
+      hobbies: "Hobbies.exe",
+      chatroom: "ChatRoom.exe",
+      projects: "Projects",
+      display: "Display Properties",
+      iconHint: "Tap or press Enter to open.",
+      iconHintFloating: "Double-click or press Enter to open. Drag, or use the arrow keys, to move.",
+      displayMenu: "Display Properties…",
+      restoreAll: "Reopen all windows",
+      restore: "Reopen",
+      minimizedLabel: "Minimized windows",
+      dialogTitle: "Display Properties",
+      wallpaper: "Wallpaper and theme",
+      preview: "Preview of the selected theme",
+      ok: "OK",
+      cancel: "Cancel",
+      apply: "Apply",
+      themes: {
+        "lucky-star": {
+          name: "Lucky Star Plaid",
+          description: "Pink plaid and plum title bars, just like on my own desktop."
+        },
+        "sakura-mint": {
+          name: "Sakura Mint",
+          description: "The original desktop: soft mint with forest-green title bars."
+        },
+        "classic-teal": {
+          name: "Classic Teal",
+          description: "The old-PC teal desktop, with navy title bars."
+        },
+        "twilight-shrine": {
+          name: "Twilight Shrine",
+          description: "An evening sky over the shrine, dotted with small stars."
+        },
+        "blossom-cream": {
+          name: "Blossom Cream",
+          description: "Warm cream with pink petal dots and raspberry title bars."
+        }
+      }
+    },
+
+    // Jiku OS welcome dialog (EntranceOverlay.vue)
+    entrance: {
+      title: "Welcome to my desktop.",
+      message: "Come in and have a look around.",
+      enter: "Enter desktop",
+      identify: "Identity code…",
+      codeLabel: "Identity code",
+      verify: "Verify",
+      checking: "Checking…",
+      cancel: "Cancel",
+      invalid: "Invalid identity code.",
+      unreachable: "Could not verify identity right now."
+    },
+    taskbar: {
+      label: "Taskbar",
+      launcher: "Jiku",
+      menuLabel: "Jiku Labs menu",
+      menuBanner: "Jiku Labs",
+      home: "Home",
+      hobbies: "Hobbies",
+      chatroom: "ChatRoom",
+      programs: "Programs",
+      settings: "Settings",
+      running: "Open windows",
+      tray: "System tray",
+      musicOn: "Music: On",
+      musicOff: "Music: Off",
+      musicLabel: "Background music",
+      switchLanguage: "Switch to French",
+      clock: "Current time"
+    },
+
     hero: {
       nickname: "[ Jiku ]",
       fullName: "/ loserjiku",
@@ -309,6 +557,7 @@ export const text = {
 
       
         {
+          id: "jiku-labs", // stable key for icons (not translated)
           log: "LOG 001",
           status: "ACTIVE",
           type: "Personal Website",
@@ -332,6 +581,7 @@ export const text = {
         },
 
         {
+          id: "thales", // stable key for icons (not translated)
           log: "LOG 002",
           status: "IN PROGRESS",
           type: "Web + Raspberry Pi",
@@ -353,6 +603,7 @@ export const text = {
         },
 
         {
+          id: "lorafireguard", // stable key for icons (not translated)
           log: "LOG 003",
           status: "PROTOTYPE",
           type: "IoT Project",
@@ -376,6 +627,7 @@ export const text = {
         },
 
         {
+          id: "mini-assistant-sante", // stable key for icons (not translated)
           log: "LOG 004",
           status: "COMPLETED",
           type: "Embedded System",

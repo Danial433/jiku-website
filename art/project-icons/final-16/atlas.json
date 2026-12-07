@@ -1,0 +1,72 @@
+{
+  "format": "pixel-art-studio-atlas-v1",
+  "name": "project-icons-16",
+  "image": "atlas.png",
+  "canvas": [
+    16,
+    16
+  ],
+  "size": [
+    67,
+    16
+  ],
+  "padding": 1,
+  "frames": [
+    {
+      "name": "jiku-labs",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "duration_ms": 100,
+      "pivot": [
+        8,
+        16
+      ]
+    },
+    {
+      "name": "thales",
+      "rect": [
+        17,
+        0,
+        16,
+        16
+      ],
+      "duration_ms": 100,
+      "pivot": [
+        8,
+        16
+      ]
+    },
+    {
+      "name": "lorafireguard",
+      "rect": [
+        34,
+        0,
+        16,
+        16
+      ],
+      "duration_ms": 100,
+      "pivot": [
+        8,
+        16
+      ]
+    },
+    {
+      "name": "mini-assistant-sante",
+      "rect": [
+        51,
+        0,
+        16,
+        16
+      ],
+      "duration_ms": 100,
+      "pivot": [
+        8,
+        16
+      ]
+    }
+  ]
+}

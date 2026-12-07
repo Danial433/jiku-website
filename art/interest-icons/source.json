@@ -1,0 +1,117 @@
+{
+ "version": 1,
+ "name": "home-interest-icons",
+ "canvas": [
+  16,
+  16
+ ],
+ "pivot": [
+  8,
+  16
+ ],
+ "palette": {
+  "o": "#3d1838",
+  "W": "#ffffff",
+  "P": "#f2b3cf",
+  "s": "#e0569a",
+  "h": "#d23a7e",
+  "c": "#7a4330",
+  "C": "#5a2c33",
+  "g": "#b2db7a",
+  "G": "#7cb257",
+  "M": "#4f8547",
+  "K": "#ecc9da",
+  "d": "#2c1530",
+  "L": "#f7e6f0"
+ },
+ "frames": [
+  {
+   "name": "manga",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    "................",
+    "..ooooo..ooooo..",
+    ".oWWWWWooWWWWWo.",
+    ".oWKKKKooKKKKWo.",
+    ".oWKWWKooKWWKWo.",
+    ".oWKKKKooKKKKWo.",
+    ".oWWWWWooWWWWWo.",
+    ".oWKKKKooKKKKWo.",
+    ".oWKWWKooKWWKWo.",
+    ".oWKKKKooKKKKWo.",
+    ".oWWWWWooWWWWWo.",
+    "..ooooohsoooooo.",
+    "......ohso......",
+    "......ohso......",
+    "......oo.o......"
+   ]
+  },
+  {
+   "name": "terminal",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    "................",
+    ".oooooooooooooo.",
+    ".ohhhhhhhhPhWho.",
+    ".oooooooooooooo.",
+    ".oddddddddddddo.",
+    ".odgddddddddddo.",
+    ".oddgdddddddddo.",
+    ".odgdWWWddddddo.",
+    ".oddddddddddddo.",
+    ".oddddddddddddo.",
+    ".oooooooooooooo.",
+    "......oPPo......",
+    "....oooooooo....",
+    "................",
+    "................"
+   ]
+  },
+  {
+   "name": "grass",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    ".oooooooooooooo.",
+    ".ogggggggggggGo.",
+    ".ogGGGGGGGGGGMo.",
+    ".oGGGGGGGGGGGMo.",
+    ".oGMGGMGGGMGMMo.",
+    ".ocMccMcccMcMCo.",
+    ".occccMccccccCo.",
+    ".occCcccccCccCo.",
+    ".occcccCcccccCo.",
+    ".oCcccccccCccCo.",
+    ".occcCcccccccCo.",
+    ".occccccCccccCo.",
+    ".oCCCCCCCCCCCCo.",
+    ".oooooooooooooo.",
+    "................"
+   ]
+  },
+  {
+   "name": "flask",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    ".....oooooo.....",
+    ".....occcco.....",
+    "......oLLo......",
+    "......oWLo......",
+    "......oWLo......",
+    ".....oWLLLo.....",
+    "....oWLLLLLo....",
+    "....oWLLLLLo....",
+    "...oWssssssho...",
+    "...oWssssssho...",
+    "..oWsssPWsssho..",
+    "..ossssPPsssho..",
+    "..ohhhhhhhhhho..",
+    "...oooooooooo...",
+    "................"
+   ]
+  }
+ ]
+}

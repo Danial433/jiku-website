@@ -1,6 +1,13 @@
+// Character sprites for the ChatRoom scene. Put a transparent PNG or WebP in
+// public/characters/ and set that character's `sprite` to its path relative to
+// public/ (for example "characters/shizuku.webp"). Empty means the shared
+// placeholder silhouette below is shown instead.
+export const SPRITE_FALLBACK = "characters/silhouette.svg";
+
 export const characters = [
   {
     id: "shizuku",
+    sprite: "",
     name: "Shizuku",
 
     shortDescription:
@@ -21,6 +28,7 @@ export const characters = [
 
   {
     id: "archivist",
+    sprite: "",
     name: "Archivist",
 
     shortDescription:
@@ -41,6 +49,7 @@ export const characters = [
 
   {
     id: "terminal",
+    sprite: "",
     name: "Terminal",
 
     shortDescription:
@@ -61,6 +70,7 @@ export const characters = [
 
   {
     id: "rinka",
+    sprite: "",
     name: "Rinka",
 
     shortDescription:

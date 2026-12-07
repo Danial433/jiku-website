@@ -1,4 +1,6 @@
 import "./assets/main.css";
+// Applies the saved Display Properties theme before the app mounts (no wallpaper flash).
+import "./composables/useTheme";
 
 import { createApp } from "vue";
 import { createPinia } from "pinia";

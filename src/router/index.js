@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
-import HomeView from "../views/HomeView.vue";
+// Jiku OS renders apps as windows (src/components/AppDesktop.vue), not as
+// routed pages. Routes only keep addresses: meta.app names the app to open.
+const Desktop = { render: () => null };
 
 
 const router = createRouter({
@@ -13,7 +15,8 @@ const router = createRouter({
     if (to.hash) {
       return {
         el: to.hash,
-        top: 100,
+        // The nav moved to a bottom taskbar, so anchors no longer need a 100px top offset.
+        top: 16,
         behavior: "smooth"
       };
     }
@@ -31,16 +34,18 @@ const router = createRouter({
       children: [
         {
           path: "",
-          component: HomeView
+          component: Desktop
         },
         {
           path: "hobbies",
-          component: () => import("../views/DiaryView.vue")
+          component: Desktop,
+          meta: { app: "hobbies" }
         },
         {
           path: "chatroom",
           name: "chatroom",
-          component: () => import("../views/ChatroomView.vue")
+          component: Desktop,
+          meta: { app: "chatroom" }
         }
       ]
     }

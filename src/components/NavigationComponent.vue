@@ -52,7 +52,7 @@
         <Icon
           icon="mingcute:cloud-fill"
           style="font-size: 12em"
-          class="absolute -right-full -top-full text-[#3f9f73]"
+          class="pointer-events-none absolute -right-full -top-full text-[#3f9f73]"
           v-motion
           :initial="{ rotate: -10 }"
           :enter="{

@@ -1,38 +1,885 @@
-@import url("https://fonts.googleapis.com/css?family=Lato");
+/*
+  Sakura Windows 95 foundation.
+  Fonts are self-hosted (SIL Open Font License, fetched from Google Fonts):
+  - Pixelify Sans: window chrome, buttons, taskbar, stats
+  - Plus Jakarta Sans: body text
+  - IBM Plex Mono: metadata (dates, counts, status panes)
+  Each file is a variable font, so one face rule covers a range of weights.
+*/
+@font-face {
+  font-family: "Pixelify Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/pixelify-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/pixelify-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/plus-jakarta-sans-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
+  /* Legacy tokens: still used by route content that has not been migrated yet. */
   --jiku-bg: #d8f5e6;
   --jiku-card: #f4fff9;
   --jiku-accent: #7ed9ad;
   --jiku-accent-dark: #3f9f73;
   --jiku-text: #1f3329;
   --jiku-muted: #6c8077;
+
+  /* Sakura Win95 tokens (see DESIGN.md > Palette). Mirrored in tailwind.config.js. */
+  --win-ink: #1f3329;
+  --win-muted: #4f6b5d; /* 5.21:1 on face, 5.9:1 on white */
+  --win-face: #e8f5ee;
+  --win-face-shade: #cfe3d8;
+  --win-field: #ffffff;
+  --win-light: #ffffff; /* outer highlight */
+  --win-light-2: #f6fbf8; /* inner highlight */
+  --win-shadow: #6f9182; /* inner shadow */
+  --win-dark: #1f3329; /* outer shadow */
+  --win-title-inactive: #a9c2b5;
+  --win-link: #256b4d;
+  --win-sakura: #ff8fab;
+  --win-sakura-soft: #ffd6e0;
+  --win-sakura-ink: #a3264f;
+
+  --win-font-pixel: "Pixelify Sans", "Tahoma", "Segoe UI", sans-serif;
+  --win-font-mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+
+  /* Fixed taskbar height, used to keep maximized windows above it. */
+  --taskbar-h: 3rem;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (min-width: 640px) {
+  :root {
+    --taskbar-h: 2.5rem;
+  }
 }
 
-body {
-  font-family: "Lato", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(126, 217, 173, 0.35), transparent 35%),
-    linear-gradient(135deg, #e8fff3 0%, #c9f2df 100%);
-  color: var(--jiku-text);
+/*
+  Themes (Display Properties, src/composables/useTheme.js).
+  A theme sets the desktop and the chrome accents only; window faces, fields
+  and the taskbar stay light, so text inside windows keeps its contrast.
+  Measured WCAG ratios are in DESIGN.md > Themes.
+  These also work on any element with data-theme (the Display Properties preview).
+*/
+:root,
+[data-theme="sakura-mint"] {
+  --win-desktop: #d8f5e6;
+  --win-wallpaper: radial-gradient(rgba(31, 51, 41, 0.07) 1px, transparent 1px) 0 0 / 4px 4px;
+  --win-desktop-ink: #1f3329; /* 11.59:1 */
+  --win-desktop-shadow: none;
+  --win-title: linear-gradient(90deg, #1e4d3a, #2a7a57); /* white: 9.64 to 5.22:1 */
+  --win-select: #256b4d; /* white: 6.39:1 */
+  --win-desktop-plate: transparent;
 }
+
+/*
+  My desktop (Lucky Star): the owner's real 1280x1024 desktop wallpaper (5:4). It is
+  stretched to fill the screen, like the owner's Windows desktop (Stretch mode),
+  so nothing is cropped. Phones (700px and under) use cover instead, anchored
+  right where the characters are, because a stretched 5:4 picture would distort
+  too much on a portrait screen. The plaid is too busy for bare text (white 2.8:1, ink 3.3:1 on its
+  darker cells), so text on the desktop gets a solid label plate in this
+  theme, as Win95 drew icon labels over picture wallpapers.
+  Asset not cleared for public redistribution: see DESIGN.md.
+*/
+[data-theme="lucky-star"] {
+  --win-desktop: #c87fb4;
+  --win-wallpaper: url("/lucky-star/wallpaper-1280.webp") 0 0 / 100% 100% no-repeat;
+  --win-desktop-ink: #1f3329; /* on the plate: 12.14:1 */
+  --win-desktop-shadow: none;
+  --win-desktop-plate: #fdf0f7;
+  /* Icon labels sit bare on the plaid: white with a dark outline, as Windows
+     draws labels over picture wallpapers. */
+  --win-icon-ink: #ffffff;
+  --win-icon-shadow: 1px 0 0 #2a0f24, -1px 0 0 #2a0f24, 0 1px 0 #2a0f24, 0 -1px 0 #2a0f24, 1px 1px 0 #2a0f24;
+  --win-title: linear-gradient(90deg, #5e2157, #b8287a); /* white: 11.47 to 5.80:1 */
+  --win-select: #a3264f; /* white: 7.12:1 */
+}
+
+/*
+  My desktop: the Home, Projects, ChatRoom and Hobbies windows and the welcome dialog
+  take pastel pink chrome to match the wallpaper. Scoped to those roots, so the
+  taskbar, the other apps and the other themes keep the shared mint tokens.
+  Light accents from the pink folder icon (#ffdddf / #ffb7de), deep rose from
+  the active title bar. Measured: plum on face 12.87:1, muted on face 7.41:1,
+  plum on face-shade 11.12:1, plum on inactive title 9.28:1, white on select 7.12:1.
+*/
+[data-theme="lucky-star"] [data-app-window="home"],
+[data-theme="lucky-star"] [data-app-window="projects"],
+[data-theme="lucky-star"] [data-app-window="chatroom"],
+[data-theme="lucky-star"] [data-app-window="hobbies"],
+[data-theme="lucky-star"] .entrance {
+  --win-ink: #3d1838; /* plum text */
+  --win-muted: #6b3a62;
+  --win-face: #ffe6f1; /* blush button face */
+  --win-face-shade: #ffd0e6;
+  --win-light: #ffffff; /* pale bevel highlights */
+  --win-light-2: #fff4f9;
+  --win-shadow: #c27a9f; /* dusty rose bevel shadow */
+  --win-dark: #3d1838;
+  --win-title-inactive: #e9bfd4;
+  --win-select: #a3264f; /* deeper rose for selected labels */
+}
+
+/* The window body's Tailwind text-ink is a fixed hex; follow the plum token here. */
+[data-theme="lucky-star"] [data-app-window="home"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="projects"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="chatroom"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="hobbies"] .app-window__body {
+  color: var(--win-ink);
+}
+
+/*
+  Lucky Star blush for the older mint surfaces: the ChatRoom notice and the
+  ChatRoom content. They use fixed mint Tailwind hexes, so each
+  root carries .mint-skin and the hexes are remapped here, under Lucky Star only.
+  Mint -> blush: #f4fff9 -> #fff4f9, #d7f5e6 -> #ffe6f1, #7ed9ad -> #f2b3cf
+  (fills) / #c27a9f (borders), #3f9f73 -> #a3264f, #1f3329 -> #3d1838.
+  Measured: plum on #f2b3cf 8.75:1, plum on #fff4f9 14.11:1.
+*/
+[data-theme="lucky-star"] .mint-skin { color: #3d1838; }
+[data-theme="lucky-star"] .mint-skin.bg-\[\#1f3329\]\/40 { background-color: rgb(61 24 56 / 0.4); }
+[data-theme="lucky-star"] .mint-skin .text-\[\#1f3329\] { color: #3d1838; }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#f4fff9\] { background-color: #fff4f9; }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#f4fff9\]\/80 { background-color: rgb(255 244 249 / 0.8); }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\] { background-color: #ffe6f1; }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\]\/50 { background-color: rgb(255 230 241 / 0.5); }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\]\/70 { background-color: rgb(255 230 241 / 0.7); }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\] { background-color: #f2b3cf; }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/20 { background-color: rgb(242 179 207 / 0.2); }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/25 { background-color: rgb(242 179 207 / 0.25); }
+[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/30 { background-color: rgb(242 179 207 / 0.3); }
+[data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#d7f5e6\]:hover { background-color: #ffe6f1; }
+[data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#d7f5e6\]\/70:hover { background-color: rgb(255 230 241 / 0.7); }
+[data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#7ed9ad\]\/30:hover { background-color: rgb(242 179 207 / 0.3); }
+[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/30 { border-color: rgb(194 122 159 / 0.3); }
+[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/40 { border-color: rgb(194 122 159 / 0.4); }
+[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/50 { border-color: rgb(194 122 159 / 0.5); }
+[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/60 { border-color: rgb(194 122 159 / 0.6); }
+[data-theme="lucky-star"] .mint-skin .focus\:border-\[\#3f9f73\]:focus { border-color: #a3264f; }
+[data-theme="lucky-star"] .mint-skin .jiku-card {
+  background: rgb(255 244 249 / 0.78);
+  border-color: rgb(194 122 159 / 0.35);
+  box-shadow: 0 20px 50px rgb(163 38 79 / 0.14);
+}
+[data-theme="lucky-star"] .mint-skin .chat-markdown blockquote { border-left-color: rgb(194 122 159 / 0.8); }
+[data-theme="lucky-star"] .mint-skin .chat-markdown code { background: rgb(242 179 207 / 0.35); }
+[data-theme="lucky-star"] .mint-skin .chat-markdown pre { background: rgb(61 24 56 / 0.08); }
+
+@media (max-width: 700px) {
+  [data-theme="lucky-star"] {
+    --win-wallpaper: url("/lucky-star/wallpaper-640.webp") right center / cover no-repeat;
+  }
+}
+
+[data-theme="classic-teal"] {
+  --win-desktop: #008080;
+  --win-wallpaper: none;
+  --win-desktop-ink: #ffffff; /* 4.77:1 */
+  --win-desktop-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  --win-title: linear-gradient(90deg, #000080, #000080); /* white: 16.01:1 */
+  --win-select: #000080; /* white: 16.01:1 */
+}
+
+[data-theme="twilight-shrine"] {
+  --win-desktop: #1c2340;
+  --win-wallpaper:
+    radial-gradient(rgba(255, 214, 224, 0.55) 1px, transparent 1.5px) 0 0 / 46px 46px,
+    radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.5px) 23px 17px / 46px 46px,
+    linear-gradient(180deg, #1c2340 0%, #2d2a4f 55%, #4a2f55 100%);
+  --win-desktop-ink: #fdf3f7; /* 14.18 to 10.57:1 across the gradient */
+  --win-desktop-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+  --win-title: linear-gradient(90deg, #3a1d3f, #a3264f); /* white: 14.71 to 7.12:1 */
+  --win-select: #a3264f; /* white: 7.12:1 */
+}
+
+[data-theme="blossom-cream"] {
+  --win-desktop: #fbf1e6;
+  --win-wallpaper:
+    radial-gradient(#ffd6e0 2px, transparent 2.5px) 0 0 / 24px 24px,
+    radial-gradient(#ffd6e0 2px, transparent 2.5px) 12px 12px / 24px 24px;
+  --win-desktop-ink: #1f3329; /* 12.04:1 on cream, 10.20:1 on the petals */
+  --win-desktop-shadow: none;
+  --win-title: linear-gradient(90deg, #7a1c3c, #a3264f); /* white: 10.20 to 7.12:1 */
+  --win-select: #a3264f; /* white: 7.12:1 */
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    color: var(--win-ink);
+    /* The wallpaper comes from the active theme; it stays put while the page scrolls. */
+    background: var(--win-wallpaper);
+    background-color: var(--win-desktop);
+    background-attachment: fixed;
+  }
+
+  /* Avoid one-word last lines in running text. */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--win-select);
+    color: #ffffff;
+  }
+
+  /* Tailwind's default placeholder is gray-400 (2.5:1). This is 5.9:1 on white. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--win-muted);
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--win-ink);
+    outline-offset: 2px;
+  }
+
+  /* Win95-style scrollbars: dithered track, raised thumb. */
+  ::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: repeating-conic-gradient(var(--win-face) 0 25%, var(--win-light) 0 50%) 0 0 / 2px 2px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--win-face);
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light-2),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--win-face);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--win-shadow) var(--win-face);
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Bevels ---------- */
+
+  /* Raised: windows, taskbar. Light top/left, dark bottom/right, two lines each. */
+  .bevel-raised {
+    background-color: var(--win-face);
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light-2),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light);
+  }
+
+  /* Sunken: inputs, tables, chat logs, galleries. Inverted bevel on a white field. */
+  .bevel-sunken {
+    background-color: var(--win-field);
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-shadow),
+      inset -2px -2px 0 var(--win-light-2),
+      inset 2px 2px 0 var(--win-dark);
+  }
+
+  /* Pressed: an active button or the current taskbar task. */
+  .bevel-pressed {
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-dark),
+      inset -2px -2px 0 var(--win-light-2),
+      inset 2px 2px 0 var(--win-shadow);
+  }
+
+  /* Shallow 1px sunken pane: status bar cells, the tray. */
+  .bevel-pane {
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-shadow);
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .win-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    background-color: var(--win-face);
+    color: var(--win-ink);
+    font-family: var(--win-font-pixel);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    border-radius: 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light-2);
+  }
+
+  /* Press feedback is a 1px label nudge, no easing, as in the era. */
+  .win-btn:active:not(:disabled),
+  .win-btn.is-pressed {
+    padding: calc(0.25rem + 1px) calc(0.75rem - 1px) calc(0.25rem - 1px) calc(0.75rem + 1px);
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-dark),
+      inset -2px -2px 0 var(--win-light-2),
+      inset 2px 2px 0 var(--win-shadow);
+  }
+
+  /* Latched state (current route, toggles that are on): pressed bevel on a checker. */
+  .win-btn.is-active {
+    font-weight: 700;
+    background: repeating-conic-gradient(var(--win-face) 0 25%, var(--win-light) 0 50%) 0 0 / 2px 2px;
+    padding: calc(0.25rem + 1px) calc(0.75rem - 1px) calc(0.25rem - 1px) calc(0.75rem + 1px);
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-dark),
+      inset -2px -2px 0 var(--win-light-2),
+      inset 2px 2px 0 var(--win-shadow);
+  }
+
+  /* Classic dotted focus rectangle drawn inside the button. */
+  .win-btn:focus-visible {
+    outline: 1px dotted var(--win-ink);
+    outline-offset: -5px;
+  }
+
+  .win-btn:disabled {
+    cursor: default;
+    color: var(--win-shadow);
+    text-shadow: 1px 1px 0 var(--win-light);
+  }
+
+  /* ---------- Fields ---------- */
+
+  .win-field {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    background-color: var(--win-field);
+    color: var(--win-ink);
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-shadow),
+      inset -2px -2px 0 var(--win-light-2),
+      inset 2px 2px 0 var(--win-dark);
+  }
+
+  .win-field:focus-visible {
+    outline: 2px solid var(--win-ink);
+    outline-offset: 1px;
+  }
+
+  /* ---------- Window chrome ---------- */
+
+  .win-window {
+    padding: 3px;
+    background-color: var(--win-face);
+    color: var(--win-ink);
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light-2),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light);
+  }
+
+  .win-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.75rem;
+    padding: 0.1875rem 0.1875rem 0.1875rem 0.375rem;
+    background: var(--win-title);
+    color: #ffffff;
+    font-family: var(--win-font-pixel);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .win-titlebar.is-inactive {
+    background: var(--win-title-inactive);
+    color: var(--win-ink);
+  }
+
+  /* [_] [□] [X] controls: 20x18 visible, 24x24 hit area via ::before. */
+  .win-control {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.125rem;
+    background-color: var(--win-face);
+    color: var(--win-ink);
+    border-radius: 0;
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light-2);
+  }
+
+  .win-control::before {
+    content: "";
+    position: absolute;
+    inset: -3px -2px;
+  }
+
+  button.win-control {
+    cursor: pointer;
+  }
+
+  button.win-control:active {
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-dark),
+      inset -2px -2px 0 var(--win-light-2),
+      inset 2px 2px 0 var(--win-shadow);
+  }
+
+  button.win-control:active svg {
+    transform: translate(1px, 1px);
+  }
+
+  button.win-control:focus-visible {
+    outline: 1px dotted var(--win-ink);
+    outline-offset: -4px;
+  }
+
+  /* Disabled control: greyed glyph with a white emboss, not interactive. */
+  .win-control.is-disabled {
+    color: var(--win-shadow);
+  }
+
+  .win-control.is-disabled svg {
+    filter: drop-shadow(1px 1px 0 var(--win-light));
+  }
+
+  .win-control svg {
+    shape-rendering: crispEdges;
+  }
+
+  /* ---------- Taskbar tray ---------- */
+
+  /* Flat tray item (music, language). Sits inside a .bevel-pane, like Win95 tray icons. */
+  .tray-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3125rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0 0.375rem;
+    color: var(--win-ink);
+    font-family: var(--win-font-pixel);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    border-radius: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (min-width: 640px) {
+    .tray-btn {
+      min-height: 1.75rem;
+    }
+  }
+
+  .tray-btn:hover {
+    background-color: var(--win-face-shade);
+  }
+
+  .tray-btn:active {
+    box-shadow:
+      inset 1px 1px 0 var(--win-shadow),
+      inset -1px -1px 0 var(--win-light);
+  }
+
+  .tray-btn:focus-visible {
+    outline: 1px dotted var(--win-ink);
+    outline-offset: -3px;
+  }
+
+  /* ---------- Window states (window manager) ---------- */
+
+  /* ---------- App windows (AppWindow.vue, AppDesktop.vue) ---------- */
+
+  /* The window layer lets clicks through to the desktop; windows take them. */
+  .app-desktop {
+    pointer-events: none;
+  }
+
+  /* A floating app window: raised frame plus one hard 2px shadow (DESIGN.md). */
+  .app-window {
+    position: absolute;
+    pointer-events: auto;
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light-2),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light),
+      2px 2px 0 var(--win-dark);
+  }
+
+  /* Maximized, or any window under 640px (Pocket PC): fills the screen above the taskbar. */
+  .app-window.is-filled {
+    box-shadow:
+      inset -1px -1px 0 var(--win-dark),
+      inset 1px 1px 0 var(--win-light-2),
+      inset -2px -2px 0 var(--win-shadow),
+      inset 2px 2px 0 var(--win-light);
+  }
+
+  .app-window__titlebar {
+    touch-action: none;
+    user-select: none;
+  }
+
+  .app-window__body {
+    margin-top: 2px;
+    overscroll-behavior: contain;
+  }
+
+  /* Win95 size grip: three etched diagonal lines in the bottom-right corner. */
+  .app-window__grip {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    touch-action: none;
+    background: linear-gradient(
+      135deg,
+      transparent 0 42%,
+      var(--win-light) 42% 49%,
+      var(--win-shadow) 49% 56%,
+      transparent 56% 63%,
+      var(--win-light) 63% 70%,
+      var(--win-shadow) 70% 77%,
+      transparent 77% 84%,
+      var(--win-light) 84% 91%,
+      var(--win-shadow) 91%
+    );
+  }
+
+  /* No text selection anywhere while a window is moved or resized. */
+  body.is-window-dragging {
+    user-select: none;
+  }
+
+  /* ---------- Group box (GroupBox.vue): sections inside an app window ---------- */
+
+  /* Etched frame: a shadow line with a highlight line just inside and outside. */
+  .group-box {
+    position: relative;
+    margin-top: 0.625rem;
+    padding: 1.125rem 0.75rem 0.75rem;
+    border: 1px solid var(--win-shadow);
+    box-shadow:
+      inset 1px 1px 0 var(--win-light),
+      1px 1px 0 var(--win-light);
+  }
+
+  /* The label sits in the top edge on the window face, as in Win95. */
+  .group-box__label {
+    position: absolute;
+    top: -0.6875rem;
+    left: 0.5rem;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: calc(100% - 1rem);
+    padding: 0 0.25rem;
+    background-color: var(--win-face);
+    color: var(--win-ink);
+    font-family: var(--win-font-pixel);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  /* A restored or reopened window "launches": short scale-up, no bounce. */
+  .win-opening {
+    animation: winOpen 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes winOpen {
+    from {
+      opacity: 0.4;
+      transform: scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* ---------- Desktop ---------- */
+
+  /* Text that sits directly on the wallpaper follows the theme. */
+  .on-desktop {
+    color: var(--win-desktop-ink);
+    text-shadow: var(--win-desktop-shadow);
+  }
+
+  .desk-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    width: 4.75rem;
+    padding: 0.25rem 0.125rem;
+    color: var(--win-desktop-ink);
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .desk-icon__glyph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* Original 32x32 Win95 icon art, kept pixel-sharp at its native size. */
+  .desk-icon__image {
+    width: 2rem;
+    height: 2rem;
+    image-rendering: pixelated;
+    -webkit-user-drag: none;
+  }
+
+  /* Shortcut arrow badge, bottom-left, as on classic desktop shortcuts. */
+  .desk-icon__badge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--win-ink);
+    shape-rendering: crispEdges;
+  }
+
+  .desk-icon__label {
+    padding: 0.0625rem 0.25rem;
+    font-family: var(--win-font-pixel);
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    color: var(--win-icon-ink, var(--win-desktop-ink));
+    text-shadow: var(--win-icon-shadow, var(--win-desktop-shadow));
+    overflow-wrap: anywhere;
+  }
+
+  /* Selected look on hover and keyboard focus: highlight fill, white text. */
+  .desk-icon:hover .desk-icon__label,
+  .desk-icon:focus-visible .desk-icon__label,
+  .desk-icon.is-selected .desk-icon__label {
+    background-color: var(--win-select);
+    color: #ffffff;
+    text-shadow: none;
+  }
+
+  .desk-icon:focus-visible {
+    outline: none;
+  }
+
+  .desk-icon:focus-visible .desk-icon__label {
+    outline: 1px dotted #ffffff;
+    outline-offset: -1px;
+  }
+
+  .desk-icon:active .desk-icon__glyph {
+    transform: translate(1px, 1px);
+  }
+
+  /* Floating desktop (1024px and up): icons sit free on the wallpaper, under
+     the windows. Only the icons take the pointer. */
+  .desk-icon-layer {
+    pointer-events: none;
+  }
+
+  .desk-icon-slot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: auto;
+  }
+
+  .desk-icon-layer .desk-icon {
+    touch-action: none;
+    cursor: default;
+  }
+
+  /* The selected (or dragged) icon sits above the others. */
+  .desk-icon-slot.is-front {
+    z-index: 1;
+  }
+
+  .desk-icon.is-dragging {
+    opacity: 0.85;
+  }
+
+  /* ---------- Desktop companions ---------- */
+
+  /* Pages and footer take the pointer; the empty desktop around them lets clicks
+     through to the companions underneath (src/layouts/DefaultLayout.vue). */
+  .desktop-content {
+    pointer-events: none;
+  }
+
+  .desktop-content > * {
+    pointer-events: auto;
+  }
+
+  /* Text that sits straight on a busy wallpaper gets a solid label plate. */
+  .desk-plate {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-inline: 0.375rem;
+    background-color: var(--win-desktop-plate, transparent);
+  }
+
+  /* Invisible buttons laid over controls drawn in companion art (X, arrows). */
+  .art-button {
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .art-button:focus-visible {
+    outline: 1px dotted #ffffff;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 1px var(--win-ink), inset 0 0 0 1px var(--win-ink);
+  }
+
+  /* ---------- Status bar ---------- */
+
+  .win-statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 2px;
+    font-family: var(--win-font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--win-ink);
+  }
+
+  .win-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.1875rem 0.5rem;
+    box-shadow:
+      inset -1px -1px 0 var(--win-light),
+      inset 1px 1px 0 var(--win-shadow);
+  }
+}
+
+/* Legacy (pre-Win95 route content, migrated in the route pass). Kept unlayered so it cascades exactly as before. */
 
 .bg-pattern {
-  background-image:
-    radial-gradient(circle at 20px 20px, rgba(126, 217, 173, 0.22) 2px, transparent 2px);
+  background-image: radial-gradient(circle at 20px 20px, rgba(126, 217, 173, 0.22) 2px, transparent 2px);
   background-size: 40px 40px;
 }
 
 .jiku-card {
+  color: var(--win-ink);
   background: rgba(244, 255, 249, 0.78);
   border: 1px solid rgba(126, 217, 173, 0.35);
   box-shadow: 0 20px 50px rgba(63, 159, 115, 0.16);
@@ -51,5 +898,20 @@ body {
 
   50% {
     transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .win-opening {
+    animation: none;
+  }
+
+  /* Slow decorative motion down rather than removing it. */
+  .jiku-float {
+    animation-duration: 12s;
   }
 }

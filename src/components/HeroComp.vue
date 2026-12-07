@@ -1,5 +1,5 @@
 <template>
-  <section title="Heyya!" class="mx-auto pt-20 pb-16 sm:py-24 max-w-4xl px-4">
+  <section title="Heyya!" class="mx-auto pt-6 pb-16 sm:pt-8 sm:pb-24 max-w-4xl px-4">
     <div class="jiku-card rounded-3xl overflow-hidden">
      <div class="relative h-32 sm:h-40 overflow-hidden bg-[#d7f5e6]">
         <div class="absolute inset-0 bg-[linear-gradient(135deg,#dffaf0_0%,#bdf3d7_45%,#8de0b8_100%)]"></div>

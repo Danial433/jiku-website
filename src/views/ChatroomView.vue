@@ -1,7 +1,9 @@
 <template>
+  <!-- Teleported so the notice covers the whole desktop, not just the ChatRoom window. -->
+  <Teleport to="body">
   <div
     v-if="showNotice"
-    class="fixed inset-0 z-[999] flex items-center justify-center px-4 bg-[#1f3329]/40 backdrop-blur-sm"
+    class="mint-skin fixed inset-0 z-[999] flex items-center justify-center px-4 bg-[#1f3329]/40 backdrop-blur-sm"
   >
     <div
       class="max-w-md w-full rounded-3xl border border-[#7ed9ad]/60 bg-[#f4fff9] text-[#1f3329] shadow-2xl overflow-hidden"
@@ -16,8 +18,6 @@
       <div class="p-5">
         <p class="opacity-80 leading-relaxed">
           I'm experimenting with AI here, because I'm so lonely, I made a small character chat space.
-          You can also dump your ideas here to save them and maybe chat about them
-          with the characters.
         </p>
 
         <p class="text-sm opacity-60 mt-3">
@@ -36,105 +36,53 @@
       </div>
     </div>
   </div>
+  </Teleport>
 
-  <div class="py-24 pt-28 px-2 mx-auto max-w-5xl">
-    <section class="jiku-card rounded-3xl overflow-hidden">
-      <div class="relative h-36 sm:h-44 overflow-hidden bg-[#d7f5e6]">
-        <div
-          class="absolute inset-0 bg-[linear-gradient(135deg,#dffaf0_0%,#bdf3d7_45%,#8de0b8_100%)]"
-        ></div>
+  <!--
+    ChatRoom.exe content (Jiku OS), composed like a visual-novel scene in three
+    layers: edge-to-edge setting background, character sprite, then a wide, low
+    box with a nameplate on its upper-left edge. Browsing only: choosing a
+    character makes no network request (live chat is switched off below).
+  -->
+  <section class="vn" aria-labelledby="vn-name">
+    <div class="vn__toolbar" role="group" aria-label="Characters">
+      <button
+        v-for="character in characters"
+        :key="character.id"
+        type="button"
+        class="win-btn"
+        :class="{ 'is-active': selectedCharacterId === character.id }"
+        :aria-pressed="selectedCharacterId === character.id ? 'true' : 'false'"
+        @click="selectCharacter(character.id)"
+      >
+        {{ character.name }}
+      </button>
+    </div>
 
-        <div class="absolute -top-10 -right-10 w-48 h-48 bg-white/35 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-[-60px] left-[-30px] w-56 h-56 bg-[#7ed9ad]/45 rounded-full blur-3xl"></div>
+    <div class="vn__stage" :data-setting="currentCharacter.id">
+      <img class="vn__sprite" :src="spriteSrc" alt="" @error="spriteFailed = true" />
 
-        <div
-          class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_1px_1px,#1f3329_1px,transparent_0)] bg-[length:24px_24px]"
-        ></div>
+      <div class="vn__box">
+        <h2 id="vn-name" class="vn__nameplate">{{ currentCharacter.name }}</h2>
 
-        <div class="absolute bottom-4 left-5 text-[#1f3329]">
-          <p class="text-xs uppercase tracking-[0.3em] opacity-60">jiku labs</p>
-          <h1 class="text-2xl sm:text-4xl font-bold">ChatRoom</h1>
-          <p class="text-sm opacity-70 mt-1">
-            A small experimental room for characters, roleplay, ideas, and strange conversations.
-          </p>
+        <!-- Focusable so long profiles can be scrolled with the keyboard. -->
+        <div class="vn__text" tabindex="0" aria-labelledby="vn-name">
+          <p class="vn__label">Profile</p>
+          <p class="vn__lead">{{ currentCharacter.shortDescription }}</p>
+          <p class="vn__body">{{ currentCharacter.personality }}</p>
         </div>
       </div>
+    </div>
 
-      <div class="p-5 sm:p-8 grid lg:grid-cols-[220px_1fr] gap-5">
-        <aside class="space-y-4">
-          <div class="rounded-2xl border border-[#7ed9ad]/50 bg-[#f4fff9]/80 p-4">
-            <h2 class="font-bold text-lg mb-2">Saved Ideas</h2>
+    <p class="vn__status">
+      A small experimental room for characters, roleplay, ideas, and strange conversations.
+    </p>
+  </section>
 
-            <p v-if="savedIdeas.length === 0" class="text-sm opacity-70">
-              No ideas saved yet.
-            </p>
-
-            <div v-else class="space-y-1">
-              <button
-                v-for="idea in savedIdeas"
-                :key="idea.id"
-                @click="openIdea(idea)"
-                type="button"
-                class="w-full text-left px-2 py-2 rounded-lg hover:bg-[#d7f5e6]/70 duration-200"
-                :class="selectedIdea?.id === idea.id ? 'bg-[#7ed9ad]/20' : ''"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <p class="font-bold text-sm truncate">
-                      {{ idea.title }}
-                    </p>
-
-                    <p class="text-xs opacity-60 truncate">
-                      saved on {{ new Date(idea.createdAt).toLocaleDateString() }}
-                    </p>
-                  </div>
-
-                  <Icon icon="mingcute:right-fill" class="text-lg opacity-40 shrink-0" />
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <div
-            v-if="selectedIdea"
-            class="rounded-2xl border border-[#7ed9ad]/50 bg-[#f4fff9]/80 p-4"
-          >
-            <div class="flex items-start justify-between gap-3 mb-3">
-              <div>
-                <p class="text-xs uppercase tracking-[0.25em] opacity-50">
-                  Idea Record
-                </p>
-
-                <h2 class="font-bold text-lg">
-                  {{ selectedIdea.title }}
-                </h2>
-              </div>
-
-              <button
-                @click="closeIdea"
-                type="button"
-                class="w-8 h-8 rounded-full bg-white/70 border border-[#7ed9ad]/40 hover:bg-[#d7f5e6] duration-200"
-              >
-                ×
-              </button>
-            </div>
-
-            <div
-              class="rounded-xl bg-white/60 border border-[#7ed9ad]/30 p-3 text-sm whitespace-pre-wrap"
-            >
-              {{ selectedIdea.text }}
-            </div>
-
-            <button
-              @click="deleteIdea(selectedIdea.id)"
-              type="button"
-              class="mt-3 px-3 py-2 rounded-xl border border-red-300 text-red-500 text-sm font-bold hover:bg-red-50 duration-200"
-            >
-              Delete Idea
-            </button>
-          </div>
-        </aside>
-
+  <!-- Live chat panel: kept for when the chat service is back (LIVE_CHAT_ENABLED). -->
+  <div v-if="LIVE_CHAT_ENABLED" class="mint-skin p-2 sm:p-3">
+    <section class="jiku-card rounded-3xl overflow-hidden">
+      <div class="p-5 sm:p-8">
         <main class="space-y-4 min-w-0">
           <div
             class="rounded-2xl border border-[#7ed9ad]/50 bg-[#f4fff9]/80 overflow-hidden min-h-[520px] flex flex-col"
@@ -231,33 +179,6 @@
             </form>
           </div>
 
-          <div class="rounded-2xl border border-[#7ed9ad]/50 bg-[#f4fff9]/80 p-4">
-            <label class="font-bold block mb-2">Idea Dump</label>
-
-            <textarea
-              v-model="projectDump"
-              rows="5"
-              placeholder="Dump an idea, scene, project concept, or worldbuilding note here..."
-              class="w-full rounded-xl border border-[#7ed9ad]/50 bg-white/70 px-4 py-3 outline-none focus:border-[#3f9f73]"
-            ></textarea>
-
-            <div class="flex max-sm:flex-col gap-2 mt-3">
-              <input
-                v-model="projectTitle"
-                type="text"
-                placeholder="Idea title"
-                class="w-full rounded-xl border border-[#7ed9ad]/50 bg-white/70 px-4 py-2 outline-none focus:border-[#3f9f73]"
-              />
-
-              <button
-                @click="saveIdea"
-                type="button"
-                class="px-4 py-2 rounded-xl bg-[#7ed9ad] text-[#1f3329] font-bold hover:scale-105 duration-200 whitespace-nowrap"
-              >
-                Save Idea
-              </button>
-            </div>
-          </div>
         </main>
       </div>
     </section>
@@ -266,11 +187,15 @@
 
 <script setup>
 import { computed, ref, watch, onMounted } from "vue";
-import { characters } from "@/data/characters";
+import { characters, SPRITE_FALLBACK } from "@/data/characters";
 import MarkdownComponent from "@/components/MarkdownComponent.vue";
 import { useIdentity } from "@/composables/useIdentity";
 
 const API_URL = "https://api.jikulabs.xyz/chat";
+
+// Live chat is unavailable for now: ChatRoom shows a character gallery and
+// makes no requests. Set to true to bring back the chat panel and openings.
+const LIVE_CHAT_ENABLED = false;
 
 const selectedCharacterId = ref(localStorage.getItem("jiku-character") || "shizuku");
 const characterMenuOpen = ref(false);
@@ -278,12 +203,8 @@ const showNotice = ref(true);
 const { identity } = useIdentity();
 
 const chatInput = ref("");
-const projectDump = ref("");
-const projectTitle = ref("");
-const selectedIdea = ref(null);
 const isCharacterThinking = ref(false);
 
-const savedIdeas = ref(JSON.parse(localStorage.getItem("Saved-ideas") || "[]"));
 
 const currentCharacter = computed(() => {
   return characters.find((character) => character.id === selectedCharacterId.value) || characters[0];
@@ -291,19 +212,31 @@ const currentCharacter = computed(() => {
 
 const messages = ref([]);
 
+// Sprite path from the character data, or the shared silhouette when it is
+// empty or fails to load.
+const spriteFailed = ref(false);
+const spriteSrc = computed(() => {
+  const path = (!spriteFailed.value && currentCharacter.value.sprite) || SPRITE_FALLBACK;
+  return `${import.meta.env.BASE_URL}${path}`;
+});
+
+watch(selectedCharacterId, () => {
+  spriteFailed.value = false;
+});
+
 onMounted(() => {
-  startCharacterConversation();
+  if (LIVE_CHAT_ENABLED) startCharacterConversation();
 });
 
 watch(selectedCharacterId, () => {
   localStorage.setItem("jiku-character", selectedCharacterId.value);
-  startCharacterConversation();
+  if (LIVE_CHAT_ENABLED) startCharacterConversation();
 });
 
 watch(
   () => identity.value.role,
   () => {
-    startCharacterConversation();
+    if (LIVE_CHAT_ENABLED) startCharacterConversation();
   }
 );
 
@@ -318,23 +251,6 @@ function closeNotice() {
 function selectCharacter(id) {
   selectedCharacterId.value = id;
   characterMenuOpen.value = false;
-}
-
-function openIdea(idea) {
-  selectedIdea.value = idea;
-}
-
-function closeIdea() {
-  selectedIdea.value = null;
-}
-
-function deleteIdea(id) {
-  savedIdeas.value = savedIdeas.value.filter((idea) => idea.id !== id);
-  localStorage.setItem("Saved-ideas", JSON.stringify(savedIdeas.value));
-
-  if (selectedIdea.value?.id === id) {
-    selectedIdea.value = null;
-  }
 }
 
 function getCharacterOpeningPrompt() {
@@ -464,26 +380,171 @@ async function sendMessage() {
     isCharacterThinking.value = false;
   }
 }
-
-function saveIdea() {
-  const title = projectTitle.value.trim() || "Untitled Idea";
-  const text = projectDump.value.trim();
-
-  if (!text) return;
-
-  const newIdea = {
-    id: crypto.randomUUID(),
-    title,
-    text,
-    createdAt: new Date().toISOString()
-  };
-
-  savedIdeas.value.unshift(newIdea);
-  selectedIdea.value = newIdea;
-
-  localStorage.setItem("Saved-ideas", JSON.stringify(savedIdeas.value));
-
-  projectTitle.value = "";
-  projectDump.value = "";
-}
 </script>
+<style scoped>
+/* ---------- Visual-novel scene ---------- */
+
+/* Fills the window body; scrolls only when the window is very short. */
+.vn {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 24rem;
+  color: var(--win-ink);
+}
+
+.vn__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  background-color: var(--win-face);
+  border-bottom: 1px solid var(--win-shadow);
+  box-shadow: 0 1px 0 var(--win-light);
+}
+
+/* Layer 1: edge-to-edge setting background. Sized container, so the sprite
+   and box can scale with both the window's width and height. */
+.vn__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--stage, var(--win-face-shade));
+}
+
+.vn__stage[data-setting="shizuku"] {
+  /* quiet room near an old shrine */
+  --stage: linear-gradient(180deg, #fbe6ee 0%, #f3c6d6 70%, #d99ab3 100%);
+}
+
+.vn__stage[data-setting="archivist"] {
+  /* dusty archive of paper and shelves */
+  --stage: linear-gradient(180deg, #f6ecdc 0%, #e7d4b5 70%, #c9ad85 100%);
+}
+
+.vn__stage[data-setting="terminal"] {
+  /* dim server room, green monitor glow */
+  --stage: linear-gradient(180deg, #2c3d36 0%, #1d2b26 70%, #121b18 100%);
+}
+
+.vn__stage[data-setting="rinka"] {
+  /* shrine path in the late afternoon */
+  --stage: linear-gradient(180deg, #ffe9d2 0%, #ffc9a8 65%, #ef9a8c 100%);
+}
+
+/* Layer 2: sprite, standing on the bottom edge with room above the head.
+   Height is capped by width too (sprites are 2:3), so narrow windows keep
+   the whole figure in frame. */
+.vn__sprite {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: min(90cqh, 135cqw);
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Layer 3: wide, low box over the lower torso. Plum glass with blush
+   borders keeps text readable over any background (#fff4f8 on it > 10:1). */
+.vn__box {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 3cqh;
+  display: flex;
+  /* Fixed and low, like a VN text box: same place for every character.
+     Longer profiles scroll inside it. */
+  height: max(7rem, 28cqh);
+  background-color: rgb(42 15 36 / 0.88);
+  color: #fff4f8;
+  box-shadow:
+    inset 0 0 0 1px #f2b3cf,
+    inset 0 0 0 3px rgb(42 15 36 / 0.9),
+    inset 0 0 0 4px rgb(242 179 207 / 0.45),
+    2px 2px 0 #1a0816;
+}
+
+/* Nameplate attached to the box's upper-left edge. */
+.vn__nameplate {
+  position: absolute;
+  bottom: 100%;
+  left: 1rem;
+  padding: 0.25rem 0.875rem 0.1875rem;
+  background-color: #f2b3cf; /* blush; plum text 7.6:1 */
+  color: #3d1838;
+  font-family: var(--win-font-pixel);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow:
+    inset 1px 1px 0 #ffe1ee,
+    inset -1px 0 0 #b9708f,
+    0 0 0 1px #3d1838;
+}
+
+.vn__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  scrollbar-color: #f2b3cf transparent;
+}
+
+.vn__text:focus-visible {
+  outline: 1px dotted #f2b3cf;
+  outline-offset: -6px;
+}
+
+.vn__label {
+  font-family: var(--win-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2b3cf;
+}
+
+.vn__lead {
+  margin-top: 0.25rem;
+  max-width: 70ch;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.vn__body {
+  margin-top: 0.375rem;
+  max-width: 70ch;
+  line-height: 1.6;
+}
+
+.vn__status {
+  padding: 0.25rem 0.5rem;
+  background-color: var(--win-face);
+  border-top: 1px solid var(--win-light);
+  box-shadow: 0 -1px 0 var(--win-shadow);
+  font-size: 0.8125rem;
+  color: var(--win-muted);
+}
+
+@container (max-width: 30rem) {
+  .vn__box {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    height: max(7rem, 34cqh);
+  }
+
+  .vn__text {
+    padding: 0.875rem 0.875rem 0.75rem;
+  }
+
+  .vn__lead {
+    font-size: 1rem;
+  }
+}
+</style>

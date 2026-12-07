@@ -1,26 +1,42 @@
 <template>
-  <div class="fixed bottom-4 right-4 z-[900]">
-    <button
-      @click="toggleMusic"
-      type="button"
-      class="px-3 py-2 rounded-xl bg-[#f4fff9]/80
-      border border-[#7ed9ad]/50 text-[#1f3329] font-bold backdrop-blur
-      hover:bg-[#d7f5eb] duration-200"
-    >
-      {{ isPlaying ? "Music: On" : "Music: Off" }}
-    </button>
+  <!--
+    Lives in the taskbar tray (TaskbarComponent.vue), which stays mounted in
+    DefaultLayout, so music keeps playing across route changes.
+  -->
+  <button
+    @click="toggleMusic"
+    type="button"
+    class="tray-btn"
+    :class="{ 'is-on': isPlaying }"
+    :aria-pressed="isPlaying"
+    :aria-label="labels.musicLabel"
+    :title="isPlaying ? labels.musicOn : labels.musicOff"
+  >
+    <Icon
+      :icon="isPlaying ? 'mingcute:music-2-fill' : 'mingcute:volume-mute-fill'"
+      class="h-4 w-4 shrink-0"
+      aria-hidden="true"
+    />
+    <span class="hidden sm:inline">
+      {{ isPlaying ? labels.musicOn : labels.musicOff }}
+    </span>
+  </button>
 
-    <audio
-      ref="audioRef"
-      src="/audio/site-theme.mp3"
-      loop
-      preload="auto"
-    ></audio>
-  </div>
+  <audio
+    ref="audioRef"
+    src="/audio/site-theme.mp3"
+    loop
+    preload="auto"
+  ></audio>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useLanguage } from "@/stores/language";
+import { text } from "@/translations/portfolioText";
+
+const { currentLanguage } = useLanguage();
+const labels = computed(() => text[currentLanguage.value].taskbar);
 
 const audioRef = ref(null);
 const isPlaying = ref(false);
