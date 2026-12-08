@@ -173,7 +173,6 @@ import CompanionsTray from "@/components/companions/CompanionsTray.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
 import { useTheme } from "@/composables/useTheme";
-import { DESK_NOTES_ENABLED } from "@/composables/useDeskNotes";
 
 const { currentLanguage, toggleLanguage } = useLanguage();
 const t = computed(() => text[currentLanguage.value]);
@@ -219,11 +218,11 @@ const menuApps = computed(() =>
     ["projects", shortcutIcon("folder")],
     ["hobbies", shortcutIcon("games")],
     ["cast", jikuIcon("cast")],
-    ...(DESK_NOTES_ENABLED ? [["desk", jikuIcon("desk-notes")]] : [])
+    ["desk", jikuIcon("desk-notes")]
   ]
     .map(([id, image]) => ({ key: id, label: appTitle(id), image }))
     // Admin Login opens the Desk Editor, which handles the real sign-in.
-    .concat(DESK_NOTES_ENABLED ? [{ key: "editor", label: t.value.deskEditor.menu, image: jikuIcon("text-file") }] : [])
+    .concat({ key: "editor", label: t.value.deskEditor.menu, image: jikuIcon("text-file") })
 );
 
 const menuOpen = ref(false);

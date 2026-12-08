@@ -14,9 +14,6 @@ import { computed, ref } from "vue";
 |
 */
 
-// Hidden from the Start menu in production builds until the editor is ready.
-export const DESK_NOTES_ENABLED = import.meta.env.DEV;
-
 // The Worker (jiku-labs-api). VITE_DESK_API=http://localhost:8787 points dev at a local Worker.
 export const DESK_API = import.meta.env.VITE_DESK_API || "https://api.jikulabs.xyz";
 
