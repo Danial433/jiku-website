@@ -34,10 +34,5 @@ coverage
 *.tsbuildinfo
 
 */*/private
-# Local design-check output (taste skill, Playwright MCP)
-.taste-skill/
+# Playwright MCP screenshots
 .playwright-mcp/
-
-# Product brief and design reference: kept local, not published
-PRODUCT.md
-DESIGN.md
