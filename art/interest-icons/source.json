@@ -112,6 +112,28 @@
     "...oooooooooo...",
     "................"
    ]
+  },
+  {
+   "name": "osu",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    "....oooooooo....",
+    "...ooWWWWWWoo...",
+    "..oWWWooooWWWo..",
+    ".ooWooPPssooWoo.",
+    ".oWWoPPssssoWWo.",
+    ".oWoPPWWWsssoWo.",
+    ".oWoPssWWsshoWo.",
+    ".oWosssWWshhoWo.",
+    ".oWosssWWhhhoWo.",
+    ".oWWossshhhoWWo.",
+    ".ooWooshhhooWoo.",
+    "..oWWWooooWWWo..",
+    "...ooWWWWWWoo...",
+    "....oooooooo....",
+    "................"
+   ]
   }
  ]
 }

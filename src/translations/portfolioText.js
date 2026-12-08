@@ -165,62 +165,51 @@ export const text = {
     },
 
     hero: {
-      nickname: "[ Jiku ]",
-      fullName: "/ loserjiku",
+      nickname: "Jiku",
       description:
-        "Un petit coin calme du web où je garde mes projets, mes idées, mes hobbies et mes expérimentations.",
+        "salut, moi c'est jiku. internet, c'est l'endroit où je peux tout faire sans que personne sache qui je suis. je reste anonyme et je trouve des trucs bizarres et intrigants. ici c'est mon bureau. entre."
     },
 
     home: {
-      aboutTitle: "À propos de moi",
-      aboutCardTitle: "Qui suis-je ?",
-      about1:
-        "Salut, moi c'est Danial — mais en ligne, j'utilise souvent le pseudo Jiku.",
-      about2:
-        "Ce site est mon petit coin personnel sur Internet : un endroit pour les histoires, les projets, les expériences et les choses qui m'inspirent.",
-      about3:
-        "J'aime les visual novels, les manga, le code et la création de mondes. Ce site est l'endroit où je rassemble les choses qui font partie de mon univers.",
-
-      educationTitle: "Visual Novels & Manga",
-      educationText:
-        "J'aime les visual novels et les manga pour leurs histoires, leurs personnages et leurs univers. Certaines histoires restent avec moi longtemps après les avoir terminées et m'inspirent parfois pour mes propres idées.",
-
-      objectiveTitle: "Pourquoi ce site existe",
-      objectiveText:
-        "Chaque projet, histoire et passion laisse derrière lui un petit souvenir. Ce site est l'endroit où je garde ces souvenirs, avec les choses que j'apprends et que je crée au fil du temps.",
-
-      seeSkills: "Voir ce que j'aime",
-      seeProjects: "Ouvrir le lab",
-
-      skillsTitle: "Things I Enjoy",
-
-      interests: [
-        {
-          emoji: "🌸",
-          title: "Visual Novels & Manga",
-          text: "J'aime les histoires avec des personnages mémorables, une ambiance forte et des univers qui restent en mémoire.",
-        },
-        {
-          emoji: "💻",
-          title: "Code & Projets",
-          text: "J'aime créer des sites web et expérimenter avec la technologie. Je souhaite développer davantage de projets personnels.",
-        },
-        {
-          emoji: "🏰",
-          title: "Worldbuilding Minecraft",
-          text: "J'aime créer des lieux, imaginer leur histoire et construire des mondes qui semblent vivants.",
-        },
-        {
-          emoji: "☕",
-          title: "Expériences",
-          text: "Parfois une idée aléatoire à 2 heures du matin devient un petit projet ou quelque chose que je continue d'améliorer.",
-        },
+      newsTitle: "dernières nouvelles",
+      news: [
+        { date: "2026-12-08", text: "j'ai eu ma certification CCNA youpi" },
+        { date: "2026-12-06", text: "je sors la meilleure beatmap osu (autoproclamée)" },
       ],
 
-      techTitle: "Tech que j'utilise",
-      techText:
-        "Outils et langages que j'utilise pour mes projets, mes expériences et mes travaux scolaires.",
+      qaTitle: "q&r",
+      qa: [
+        { q: "tu fais quoi ?", a: "je lis des mangas et des manhwas, j'écoute de la musique et je joue. c'est à peu près tout mon temps libre. ah et java maintenant. pour les cours." },
+        { q: "pourquoi « jiku » ?", a: "je l'ai trouvé quand j'avais 13 ou 14 ans. je sais même plus mdr, ça sonnait cool et je trouvais pas d'autre nom. c'est resté." },
+        { q: "pourquoi ce site ?", a: "parce que je voulais que tout le monde voie mon bureau mdr. sans les 40 onglets ouverts." },
+        { q: "pourquoi lucky star et windows 95 ?", a: "lucky star c'est mon anime préféré, et win 95 c'est pour le côté moe. konata habite dans la barre des tâches maintenant, elle partira pas." },
+        { q: "t'écoutes quoi en ce moment ?", a: "euh du blues et du rock. je fouille juste la vieille playlist de mon père." },
+        { q: "un projet que personne n'a demandé ?", a: "ce site, franchement. avant c'était une page portfolio normale. maintenant il a un menu démarrer." },
+        { q: "je fais quoi ici ?", a: "t'es venu juste pour voir à quoi ressemble mon bureau. tu peux explorer plus si tu veux. double-clique sur des trucs, rien va casser. normalement." },
+      ],
 
+      shelfTitle: "sur mon étagère",
+      shelf: [
+        { key: "osu", title: "osu!", text: "je clique sur des cercles en rythme. j'ai fait une beatmap aussi, regarde les nouvelles.", action: "voir mon profil" },
+        { key: "minecraft", title: "serveur minecraft", text: "un serveur entre potes que j'héberge. je suis l'admin, donc techniquement c'est moi le chef. techniquement.", action: "" },
+        { key: "site", title: "ce site", text: "le truc que tu regardes là. il grandit tout le temps.", action: "ouvrir les projets" },
+      ],
+
+      techTitle: "logiciels installés",
+      techText: "les trucs sur ce pc. certains je m'en sers tous les jours, d'autres je les ai installés une fois pour les cours.",
+      toolNotes: {
+        "Java": "en cours d'apprentissage, à l'aide",
+        "Visual Studio Code": "toujours ouvert",
+        "Git": "git push et on prie",
+        "Cisco Packet Tracer": "le CCNA m'a obligé",
+        "Wireshark": "je fixe des paquets",
+      },
+
+      colophon: [
+        "Jiku · site perso · © 2026 · fait avec Vue, Vite et Tailwind CSS",
+        "littéralement des idées que j'ai eues en cours ou au réveil · icônes : MingCute, pixelarticons et mon propre pixel art · animations : VueUse Motion",
+        "Lucky Star et les accessoires du Lucky Star BOX appartiennent à leurs ayants droit. Recréés à partir de mon propre CD.",
+      ],
       projectsTitle: "Projets",
 
       projectsSubtitle:
@@ -560,61 +549,51 @@ export const text = {
     },
 
     hero: {
-      nickname: "[ Jiku ]",
-      fullName: "/ loserjiku",
+      nickname: "Jiku",
       description:
-        "A quiet corner of the internet where I keep my projects, thoughts, hobbies and experiments.",
+        "hi, i'm jiku. the internet is where i can do anything and nobody knows who i am. i stay anonymous and find weird, intriguing stuff. this is my desktop. come in."
     },
 
     home: {
-      aboutTitle: "About Me",
-      aboutCardTitle: "Who am I ?",
-      about1: "Hi, I'm Danial — but online, I usually go by Jiku.",
-      about2:
-        "This page is my personal corner of the internet: a place for stories, projects, experiments and things that inspire me.",
-      about3:
-        "I enjoy visual novels, manga, coding and building worlds. This website is where I collect the things that make me who I am.",
-
-      educationTitle: "Visual Novels & Manga",
-      educationText:
-        "I enjoy visual novels and manga because of their storytelling, characters and worlds. Some stories stay with me long after I finish them and sometimes inspire ideas for my own projects.",
-
-      objectiveTitle: "Why this site exists",
-      objectiveText:
-        "Every project, story and hobby leaves behind a small memory. This is where I keep those memories, along with the things I'm learning and creating along the way.",
-
-      seeSkills: "See what I like",
-      seeProjects: "Open the lab",
-
-      skillsTitle: "Things I Enjoy",
-
-      interests: [
-        {
-          emoji: "🌸",
-          title: "Visual Novels & Manga",
-          text: "I enjoy stories with memorable characters, atmosphere, and worlds that stay with me after I finish them.",
-        },
-        {
-          emoji: "💻",
-          title: "Coding & Projects",
-          text: "I like building small websites and experimenting with technology. I want to start creating more of my own projects.",
-        },
-        {
-          emoji: "🏰",
-          title: "Minecraft Worldbuilding",
-          text: "I enjoy creating places, imagining their history, and building worlds that feel alive.",
-        },
-        {
-          emoji: "☕",
-          title: "Side Experiments",
-          text: "Sometimes a random idea at 2 AM becomes a small project, a page, or something I want to keep improving.",
-        },
+      newsTitle: "latest news",
+      news: [
+        { date: "2026-12-08", text: "i got my CCNA certificate yay" },
+        { date: "2026-12-06", text: "dropping (self-proclaimed) the best osu beatmap" },
       ],
 
-      techTitle: "Tech I Use",
-      techText:
-        "Tools and languages I use for projects, experiments, and school work.",
+      qaTitle: "q&a",
+      qa: [
+        { q: "what do you do?", a: "i read manga and manhwa, listen to music and play games. that's most of my free time. oh and java now. for school." },
+        { q: "why \"jiku\"?", a: "i came up with it when i was 13 or 14. idek lmao, it sounded cool back then and i couldn't find any other names. it stuck." },
+        { q: "why does this site exist?", a: "because i wanted everyone to see my desktop lmao. minus the 40 open tabs." },
+        { q: "why lucky star and windows 95?", a: "lucky star is my fav anime, and win 95 is for the moe vibes. konata lives in the taskbar now, she's not leaving." },
+        { q: "what are you into lately?", a: "uhh blues and rock. i'm just going through my dad's old playlist." },
+        { q: "a project nobody asked for?", a: "this site, really. it used to be a normal portfolio page. now it has a start menu." },
+        { q: "what should i do here?", a: "you came here just to see what my desktop looks like. you can explore more if you want. double-click stuff, nothing will break. probably." },
+      ],
 
+      shelfTitle: "on my shelf",
+      shelf: [
+        { key: "osu", title: "osu!", text: "i click circles to music. i made a beatmap too, check the news.", action: "see my profile" },
+        { key: "minecraft", title: "minecraft server", text: "a friends-only server i host. i'm the admin, so technically i'm in charge. technically.", action: "" },
+        { key: "site", title: "this site", text: "the thing you're looking at right now. it keeps growing.", action: "open projects" },
+      ],
+
+      techTitle: "installed software",
+      techText: "stuff on this pc. some i use every day, some i installed once for class.",
+      toolNotes: {
+        "Java": "currently studying, send help",
+        "Visual Studio Code": "always open",
+        "Git": "git push and pray",
+        "Cisco Packet Tracer": "CCNA made me",
+        "Wireshark": "i stare at packets",
+      },
+
+      colophon: [
+        "Jiku · personal site · © 2026 · made with Vue, Vite and Tailwind CSS",
+        "literally ideas i had during classes or after waking up · icons: MingCute, pixelarticons and my own pixel art · animations: VueUse Motion",
+        "Lucky Star and the Lucky Star BOX accessories belong to their rights holders. Recreated from my own CD.",
+      ],
       projectsTitle: "Projects",
 
       projectsSubtitle:

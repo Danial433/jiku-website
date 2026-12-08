@@ -19,11 +19,19 @@
           :enter="{ opacity: 1, y: 0, transition: { type: 'keyframes', duration: 300, ease: 'easeOut' } }"
         >
           <div class="sheet__text">
-            <h1 class="sheet__name">
-              {{ t.hero.nickname }}
-              <span class="sheet__handle">{{ t.hero.fullName }}</span>
-            </h1>
+            <h1 class="sheet__name">{{ t.hero.nickname }}</h1>
             <p class="sheet__intro">{{ t.hero.description }}</p>
+
+            <!-- Latest news: newest first, dated, edited by hand. -->
+            <section class="news" :aria-labelledby="ids.news">
+              <h2 :id="ids.news" class="news__title">{{ t.home.newsTitle }}</h2>
+              <ul class="news__list">
+                <li v-for="item in t.home.news" :key="item.date + item.text" class="news__item">
+                  <time :datetime="item.date" class="news__date">{{ item.date }}</time>
+                  <span>{{ item.text }}</span>
+                </li>
+              </ul>
+            </section>
 
             <ul class="sheet__links">
               <li v-for="soc in social" :key="soc.name">
@@ -57,72 +65,59 @@
           </figure>
         </header>
 
-        <!-- About: profile book entries -->
-        <section class="book__section" :aria-labelledby="ids.about">
-          <h2 :id="ids.about" class="book__heading">{{ t.home.aboutTitle }}</h2>
+        <!-- Q&A: short questions, Jiku's own answers -->
+        <section class="book__section" :aria-labelledby="ids.qa">
+          <h2 :id="ids.qa" class="book__heading">{{ t.home.qaTitle }}</h2>
 
           <dl class="entries">
-            <div class="entry">
-              <dt class="entry__label">{{ t.home.aboutCardTitle }}</dt>
+            <div v-for="item in t.home.qa" :key="item.q" class="entry">
+              <dt class="entry__label">{{ item.q }}</dt>
               <dd class="entry__text">
-                <p>{{ t.home.about1 }}</p>
-                <p>{{ t.home.about2 }}</p>
-                <p>{{ t.home.about3 }}</p>
-              </dd>
-            </div>
-
-            <div class="entry">
-              <dt class="entry__label">{{ t.home.educationTitle }}</dt>
-              <dd class="entry__text">
-                <p>{{ t.home.educationText }}</p>
-                <button type="button" class="win-btn" @click="showInterests">
-                  <Icon icon="mingcute:sparkles-2-fill" class="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {{ t.home.seeSkills }}
-                </button>
-              </dd>
-            </div>
-
-            <div class="entry">
-              <dt class="entry__label">{{ t.home.objectiveTitle }}</dt>
-              <dd class="entry__text">
-                <p>{{ t.home.objectiveText }}</p>
-                <button type="button" class="win-btn" @click="openProjects">
-                  <Icon icon="pixelarticons:folder" class="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {{ t.home.seeProjects }}
-                </button>
+                <p>{{ item.a }}</p>
               </dd>
             </div>
           </dl>
         </section>
 
-        <!-- Things I enjoy -->
-        <section class="book__section" :aria-labelledby="ids.interests">
-          <h2 :id="ids.interests" ref="interestsRef" tabindex="-1" class="book__heading">
-            {{ t.home.skillsTitle }}
-          </h2>
+        <!-- Shelf: a few things, each opening something real when it can -->
+        <section class="book__section" :aria-labelledby="ids.shelf">
+          <h2 :id="ids.shelf" class="book__heading">{{ t.home.shelfTitle }}</h2>
 
-          <dl class="entries entries--two">
-            <div v-for="(interest, i) in t.home.interests" :key="interest.title" class="entry">
+          <dl class="entries entries--three">
+            <div v-for="item in t.home.shelf" :key="item.key" class="entry">
               <dt class="entry__label">
                 <img
-                  v-if="interestIcons[i]"
-                  :src="interestIcons[i]"
+                  :src="shelfIcons[item.key]"
                   width="32"
                   height="32"
                   alt=""
                   aria-hidden="true"
                   class="entry__icon"
                 />
-                {{ interest.title }}
+                {{ item.title }}
               </dt>
               <dd class="entry__text">
-                <p>{{ interest.text }}</p>
+                <p>{{ item.text }}</p>
+                <a
+                  v-if="item.key === 'osu'"
+                  :href="OSU_URL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="win-btn"
+                >
+                  <Icon icon="mingcute:external-link-line" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {{ item.action }}
+                </a>
+                <button v-else-if="item.key === 'site'" type="button" class="win-btn" @click="openProjects">
+                  <Icon icon="pixelarticons:folder" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {{ item.action }}
+                </button>
               </dd>
             </div>
           </dl>
         </section>
 
-        <!-- Tools -->
+        <!-- Installed software (tools), a few with a short note -->
         <section class="book__section" :aria-labelledby="ids.tools">
           <h2 :id="ids.tools" class="book__heading">{{ t.home.techTitle }}</h2>
           <p class="book__note">{{ t.home.techText }}</p>
@@ -130,17 +125,17 @@
           <ul class="tools">
             <li v-for="tool in tools" :key="tool.name" class="tools__item">
               <Icon :icon="tool.icon" class="h-5 w-5 shrink-0" aria-hidden="true" />
-              {{ tool.name }}
+              <span>
+                {{ tool.name }}
+                <span v-if="t.home.toolNotes[tool.name]" class="tools__note">{{ t.home.toolNotes[tool.name] }}</span>
+              </span>
             </li>
           </ul>
         </section>
 
         <!-- Colophon (the former footer) -->
         <footer class="colophon">
-          <p>
-            <b>Jiku</b> · PERSONAL SITE · © 2026 — My site made with Vue, Vite and Tailwind CSS.
-          </p>
-          <p>Based on my original portfolio website · Icons: MingCute Design · Animations: VueUse Motion</p>
+          <p v-for="line in t.home.colophon" :key="line">{{ line }}</p>
         </footer>
       </div>
     </article>
@@ -152,7 +147,7 @@ let homeCount = 0;
 </script>
 
 <script setup>
-import { computed, nextTick, ref } from "vue";
+import { computed } from "vue";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 import { useWindowManager } from "@/composables/useWindowManager";
@@ -165,16 +160,17 @@ const { open: openApp } = useWindowManager();
 const { viewport } = useCompanions();
 
 const n = ++homeCount;
-const ids = { about: `home-about-${n}`, interests: `home-interests-${n}`, tools: `home-tools-${n}` };
+const ids = { news: `home-news-${n}`, qa: `home-qa-${n}`, shelf: `home-shelf-${n}`, tools: `home-tools-${n}` };
 
 const social = [
   { url: "https://github.com/danial433", icon: "logos:github-icon", name: "GitHub" },
-  { url: "https://www.linkedin.com/in/danialaqil433/", icon: "logos:linkedin-icon", name: "LinkedIn" },
+  { url: "https://osu.ppy.sh/users/20062395", icon: "simple-icons:osu", name: "osu!" },
   { url: "mailto:danialaqil433@gmail.com", icon: "mingcute:mail-fill", name: "Email" }
 ];
 
 // Languages first, then tools (same lists the marquee used).
 const tools = [
+  { name: "Java", icon: "devicon:java" },
   { name: "HTML", icon: "devicon:html5" },
   { name: "CSS", icon: "devicon:css3" },
   { name: "PHP", icon: "devicon:php" },
@@ -229,19 +225,16 @@ const mugPixels = MUG.flatMap((row, y) =>
 
 // ---------- Actions ----------
 
-// Original 16x16 pixel icons, one per interest in translation order (same in
-// EN and FR). Sources: art/interest-icons/source.json.
-const interestIcons = ["manga", "terminal", "grass", "flask"].map(
-  (name) => `${import.meta.env.BASE_URL}interest-icons/${name}.png`
+const OSU_URL = "https://osu.ppy.sh/users/20062395";
+
+// Original 16x16 pixel icons (public/interest-icons, source in
+// art/interest-icons/source.json), one per shelf item.
+const shelfIcons = Object.fromEntries(
+  [["osu", "osu"], ["minecraft", "grass"], ["site", "terminal"]].map(([key, name]) => [
+    key,
+    `${import.meta.env.BASE_URL}interest-icons/${name}.png`
+  ])
 );
-
-const interestsRef = ref(null);
-
-function showInterests() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  interestsRef.value?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  nextTick(() => interestsRef.value?.focus({ preventScroll: true }));
-}
 
 function openProjects() {
   openApp("projects", viewport);
@@ -309,13 +302,6 @@ function openProjects() {
   color: var(--book-ink);
 }
 
-.sheet__handle {
-  display: inline-block;
-  font-size: 1.125rem;
-  font-weight: 500;
-  color: var(--book-soft);
-}
-
 .sheet__intro {
   margin-top: 0.75rem;
   max-width: 52ch;
@@ -328,6 +314,42 @@ function openProjects() {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
+}
+
+/* ---------- Latest news ---------- */
+
+.news {
+  margin-top: 1rem;
+  max-width: 52ch;
+  padding: 0.5rem 0.75rem;
+  background-color: #fde4ef;
+  border: 1px dashed var(--book-rule);
+}
+
+.news__title {
+  font-family: var(--win-font-pixel);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--book-rose);
+}
+
+.news__list {
+  margin-top: 0.25rem;
+}
+
+.news__item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.125rem 0;
+  line-height: 1.5;
+}
+
+.news__date {
+  flex: 0 0 auto;
+  font-family: var(--win-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.85;
+  color: var(--book-soft);
 }
 
 /* ---------- Mug ---------- */
@@ -442,10 +464,16 @@ function openProjects() {
 
 .tools__item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   padding: 0.375rem 0;
   border-bottom: 1px dashed var(--book-rule);
+}
+
+.tools__note {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--book-soft);
 }
 
 /* ---------- Colophon ---------- */
@@ -463,9 +491,9 @@ function openProjects() {
 /* ---------- Window width ---------- */
 
 @container (min-width: 720px) {
-  .entries--two {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 2rem;
+  .entries--three {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 1.5rem;
   }
 }
 
