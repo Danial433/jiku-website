@@ -168,6 +168,8 @@
 [data-theme="lucky-star"] [data-app-window="projects"],
 [data-theme="lucky-star"] [data-app-window="chatroom"],
 [data-theme="lucky-star"] [data-app-window="hobbies"],
+[data-theme="lucky-star"] [data-app-window="computer"],
+[data-theme="lucky-star"] [data-app-window="notes"],
 [data-theme="lucky-star"] .entrance,
 [data-theme="lucky-star"] #jiku-launcher-menu {
   --win-ink: #3d1838; /* plum text */
@@ -186,7 +188,9 @@
 [data-theme="lucky-star"] [data-app-window="home"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="projects"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="chatroom"] .app-window__body,
-[data-theme="lucky-star"] [data-app-window="hobbies"] .app-window__body {
+[data-theme="lucky-star"] [data-app-window="hobbies"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="computer"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="notes"] .app-window__body {
   color: var(--win-ink);
 }
 
@@ -911,4 +915,44 @@
   .jiku-float {
     animation-duration: 12s;
   }
+}
+
+/*
+  Lucky Star BOX recreations (src/components/accessories): borderless windows
+  drawn on a canvas at 1:1, shaped by the original window region (clip-path,
+  which also limits clicks to it). The hot buttons are the art's own buttons,
+  invisible until focused from the keyboard.
+*/
+.acc-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  outline: none;
+}
+
+.acc-window {
+  position: absolute;
+  pointer-events: auto;
+  cursor: default;
+  user-select: none;
+  touch-action: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.acc-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.acc-hot {
+  position: absolute;
+  background: transparent;
+  pointer-events: none; /* the window's own mouse handling decides */
+}
+
+.acc-hot:focus-visible {
+  outline: 1px dotted #ffffff;
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1px #000000;
 }

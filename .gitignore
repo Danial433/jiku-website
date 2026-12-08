@@ -37,3 +37,6 @@ coverage
 # Local design-check output (taste skill, Playwright MCP)
 .taste-skill/
 .playwright-mcp/
+
+# Product brief: kept local, not published
+PRODUCT.md

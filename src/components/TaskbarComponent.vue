@@ -2,8 +2,9 @@
   <!--
     Win95-style taskbar pinned to the bottom of the viewport. It replaces the old
     top navigation (NavigationComponent.vue) and the floating music pill.
-    Layout: [Jiku launcher] | [one button per running app] ... [tray: companions, music, EN/FR, clock]
-    Below 640px app buttons show their icon only.
+    Layout: [Start (launcher)] | [one button per running app] ... [tray: companions, Media Player, EN/FR, clock]
+    Below 640px app buttons show their icon only. Playback controls live in the
+    music player window; the tray only opens it.
   -->
   <div
     class="fixed inset-x-0 bottom-0 z-[900]"
@@ -19,7 +20,7 @@
       class="taskbar-surface flex h-12 items-center gap-1 px-1 text-ink sm:h-10"
     >
       <!-- Launcher (the "Start" button, renamed) -->
-      <div ref="launcherRoot" class="relative shrink-0">
+      <div ref="launcherRoot" class="relative flex shrink-0">
         <button
           id="jiku-launcher-button"
           ref="launcherButton"
@@ -30,13 +31,12 @@
           aria-controls="jiku-launcher-menu"
           @click="toggleMenu"
         >
-          <!-- Original pixel cat peeking over the button's lower edge (art/launcher-cat). -->
           <img
-            :src="catSrc"
+            :src="launcherIconSrc"
             alt=""
             width="24"
             height="24"
-            class="launcher-cat shrink-0"
+            class="launcher-portrait shrink-0"
           />
           <span class="font-bold">{{ labels.launcher }}</span>
         </button>
@@ -82,9 +82,11 @@
       <!--
         One button per running app (open or minimized). The active window's
         button is pressed; pressing it minimizes, pressing another focuses it.
+        Under 640px the buttons keep their 44px touch size and the strip
+        scrolls sideways; the active one is scrolled into view.
       -->
-      <ul class="flex min-w-0 flex-1 items-center gap-1" :aria-label="labels.running">
-        <li v-for="(win, i) in running" :key="win.id" class="min-w-0 shrink">
+      <ul ref="taskStrip" class="task-strip flex min-w-0 flex-1 items-center gap-1" :aria-label="labels.running">
+        <li v-for="(win, i) in running" :key="win.id" class="shrink-0 sm:min-w-0 sm:shrink">
           <button
             type="button"
             class="win-btn h-9 w-11 justify-center px-0 sm:h-8 sm:w-40 sm:max-w-full sm:justify-start sm:px-3"
@@ -106,7 +108,8 @@
                 transition: { type: 'spring', stiffness: 250, damping: 10, mass: 0.5, delay: 50 + i * 60 }
               }"
             >
-              <Icon :icon="APPS[win.id].icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+              <img v-if="APPS[win.id].image" :src="APPS[win.id].image" width="16" height="16" alt="" class="h-4 w-4 shrink-0" />
+              <Icon v-else :icon="APPS[win.id].icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
             </span>
             <span class="hidden truncate sm:inline">{{ appTitle(win.id) }}</span>
           </button>
@@ -120,7 +123,21 @@
         class="bevel-pane flex h-10 shrink-0 items-center gap-0.5 px-1 sm:h-8"
       >
         <CompanionsTray />
-        <BackgroundMusic />
+
+        <!-- Opens (or brings forward) the music player; only where it exists (local art). -->
+        <button
+          v-if="available.player"
+          type="button"
+          class="tray-btn"
+          :aria-label="musicPlaying ? labels.playerPlaying : labels.player"
+          :title="musicPlaying ? labels.playerPlaying : labels.player"
+          @click="openPlayer"
+        >
+          <span class="relative inline-flex shrink-0">
+            <Icon icon="pixelarticons:music" class="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span v-if="musicPlaying" class="tray-playing" aria-hidden="true"></span>
+          </span>
+        </button>
 
         <button
           type="button"
@@ -132,8 +149,9 @@
           {{ languageCode }}
         </button>
 
+        <!-- Hidden on the narrowest phones (they show their own clock) to leave room for tasks. -->
         <time
-          class="whitespace-nowrap px-1.5 font-pixel text-sm"
+          class="hidden whitespace-nowrap px-1.5 font-pixel text-sm min-[420px]:inline"
           :datetime="now.toISOString()"
           :title="labels.clock"
         >
@@ -149,7 +167,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
-import BackgroundMusic from "@/components/BackgroundMusic.vue";
+import { useMusicPlayer } from "@/composables/useMusicPlayer";
+import { available } from "@/data/luckyStarBox";
 import CompanionsTray from "@/components/companions/CompanionsTray.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
@@ -164,11 +183,14 @@ const route = useRoute();
 const { running, activeId, open, focus, minimize } = useWindowManager();
 const { viewport } = useCompanions();
 const { openDisplayProperties } = useTheme();
+const { player } = useMusicPlayer();
 
-const catSrc = `${import.meta.env.BASE_URL}launcher-cat.png`;
+const launcherIconSrc = `${import.meta.env.BASE_URL}launcher-konata.png`;
 
-// Same Windows 95/98 icons as the desktop shortcuts (public/win95-icons).
-const shortcutIcon = (name) => `${import.meta.env.BASE_URL}win95-icons/${name}.png`;
+// The desktop shortcut icons (public/jiku-icons/*.png), and the Jiku OS
+// SVG icons (public/jiku-icons/*.svg) for START HERE.TXT (Home).
+const shortcutIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.png`;
+const jikuIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.svg`;
 
 // Window titles, as the windows show them.
 function appTitle(id) {
@@ -176,7 +198,12 @@ function appTitle(id) {
     home: desk.value.home,
     projects: t.value.home.projectsTitle,
     hobbies: desk.value.hobbies,
-    chatroom: desk.value.chatroom
+    chatroom: desk.value.chatroom,
+    computer: t.value.computer.title,
+    notes: t.value.computer.fusenTitle,
+    player: t.value.computer.playerTitle,
+    typing1: t.value.computer.typingTitle,
+    typing3: t.value.computer.typingTitle
   }[id];
 }
 
@@ -184,11 +211,12 @@ function appTitle(id) {
 
 const menuApps = computed(() =>
   [
-    ["home", "my-computer"],
-    ["projects", "folder"],
-    ["hobbies", "joystick"],
-    ["chatroom", "netmeeting-chat"]
-  ].map(([id, image]) => ({ key: id, label: appTitle(id), image: shortcutIcon(image) }))
+    ["computer", shortcutIcon("computer")],
+    ["home", jikuIcon("text-file")],
+    ["projects", shortcutIcon("folder")],
+    ["hobbies", shortcutIcon("games")],
+    ["chatroom", shortcutIcon("chat")]
+  ].map(([id, image]) => ({ key: id, label: appTitle(id), image }))
 );
 
 const menuOpen = ref(false);
@@ -245,6 +273,21 @@ function onMenuKeydown(event) {
 
 // ---------- Taskbar buttons ----------
 
+const taskStrip = ref(null);
+
+// Keep the active window's button visible in the scrolling strip (phones).
+watch(
+  [activeId, () => running.value.length],
+  async ([id]) => {
+    if (!id) return;
+    await nextTick();
+    taskStrip.value
+      ?.querySelector(`[data-task-window="${id}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  },
+  { immediate: true }
+);
+
 function pressTask(id) {
   if (activeId.value === id) {
     minimize(id);
@@ -266,6 +309,12 @@ function onDocumentKeydown(event) {
 watch(() => route.fullPath, () => closeMenu(false));
 
 // ---------- Tray ----------
+
+const musicPlaying = computed(() => player.playing);
+
+function openPlayer() {
+  open("player", viewport);
+}
 
 const languageCode = computed(() => currentLanguage.value.toUpperCase());
 
@@ -302,6 +351,19 @@ onUnmounted(() => {
     inset 0 1px 0 var(--win-light-2),
     inset 0 2px 0 var(--win-light);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Task strip: scrolls sideways when the buttons don't fit (phones). No
+   scrollbar: the cut-off button at the edge shows there is more. */
+.task-strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.task-strip::-webkit-scrollbar {
+  display: none;
 }
 
 /* Etched vertical separator between the launcher and the tasks. */
@@ -366,12 +428,23 @@ onUnmounted(() => {
   image-rendering: pixelated;
 }
 
-/* The cat sits on the button's lower edge, as if peeking over a ledge. */
-.launcher-cat {
+/* Konata sits on the button's lower edge, as if peeking over a ledge. */
+.launcher-portrait {
   align-self: flex-end;
   width: 24px;
   height: 24px;
-  margin-bottom: -2px; /* paws rest just above the bottom bevel */
+  margin-bottom: -2px; /* rests just above the bottom bevel */
   image-rendering: pixelated;
+}
+
+/* Now playing: a small sakura dot on the tray note. */
+.tray-playing {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  background-color: var(--win-sakura-ink);
+  box-shadow: 0 0 0 1px var(--win-face);
 }
 </style>

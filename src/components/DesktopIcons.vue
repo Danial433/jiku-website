@@ -80,26 +80,27 @@ const { saved, savePosition } = useDesktopIcons();
 const hintId = "desk-icon-hint";
 const TASKBAR = 40; // taskbar height from 640px up (icons float from 1024px)
 
-// Real Windows 95/98 icons (public/win95-icons, see its README for provenance).
-const icon = (name) => `${import.meta.env.BASE_URL}win95-icons/${name}.png`;
+// Jiku OS desktop shortcut icons: original 32x32 pixel art (public/jiku-icons/*.png,
+// source in art/desktop-icons).
+const icon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.png`;
 
 const shortcuts = computed(() => [
   {
-    key: "home",
-    label: desk.value.home,
-    image: icon("my-computer"),
-    launch: () => openApp("home", viewport)
+    key: "computer",
+    label: desk.value.computer,
+    image: icon("computer"),
+    launch: () => openApp("computer", viewport)
   },
   {
     key: "hobbies",
     label: desk.value.hobbies,
-    image: icon("joystick"),
+    image: icon("games"),
     launch: () => openApp("hobbies", viewport)
   },
   {
     key: "chatroom",
     label: desk.value.chatroom,
-    image: icon("netmeeting-chat"),
+    image: icon("chat"),
     launch: () => openApp("chatroom", viewport)
   },
   {

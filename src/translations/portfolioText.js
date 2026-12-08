@@ -56,9 +56,45 @@ export const text = {
       learned: "Appris"
     },
 
+    // My Computer (MyComputerView.vue): two virtual drives of site content.
+    computer: {
+      title: "Poste de travail",
+      up: "Dossier parent",
+      driveC: "JIKU (C:)",
+      driveD: "Lucky Star BOX (D:)",
+      startHere: "COMMENCER ICI.TXT",
+      myProjects: "Mes projets",
+      myPictures: "Mes images",
+      empty: "Ce dossier est vide.",
+      startCue: "Nouveau ici ? Ouvrez JIKU (C:), puis COMMENCER ICI.TXT.",
+      discIntro: "Les accessoires de bureau du Lucky Star BOX, refaits pour le navigateur.",
+      stickyNotes: "Pense-bêtes Konata",
+      fusenTitle: "らき☆すた 簡易付箋紙こなた",
+      mediaPlayer: "Lecteur multimédia Lucky Star",
+      playerTitle: "らき☆すた ミュージックプレイヤーこなた",
+      typing1: "Dactylo Lucky Star 1",
+      typing3: "Dactylo Lucky Star 3",
+      typingTitle: "らき☆すた\u3000ミニタイピングゲーム",
+      clock: "Horloge Konata",
+      calendar: "Calendrier Lucky Star",
+      shown: "{name} est maintenant sur le bureau."
+    },
+
+    // Music player (KonataPlayer.vue): labels for its buttons and screen readers
+    player: {
+      previous: "Piste précédente",
+      play: "Lecture",
+      stop: "Arrêt",
+      next: "Piste suivante",
+      playing: "lecture",
+      stopped: "arrêté",
+      failed: "Lecture impossible"
+    },
+
     desktop: {
       label: "Bureau",
       home: "Accueil",
+      computer: "Poste de travail",
       hobbies: "Hobbies.exe",
       chatroom: "ChatRoom.exe",
       projects: "Projets",
@@ -114,7 +150,7 @@ export const text = {
     },
     taskbar: {
       label: "Barre des tâches",
-      launcher: "Jiku",
+      launcher: "Démarrer",
       menuLabel: "Menu Jiku Labs",
       menuBanner: "Jiku Labs",
       home: "Accueil",
@@ -122,9 +158,8 @@ export const text = {
       chatroom: "ChatRoom",
       running: "Fenêtres ouvertes",
       tray: "Zone de notification",
-      musicOn: "Musique : On",
-      musicOff: "Musique : Off",
-      musicLabel: "Musique de fond",
+      player: "Lecteur multimédia",
+      playerPlaying: "Lecteur multimédia (lecture en cours)",
       switchLanguage: "Passer en anglais",
       clock: "Heure actuelle"
     },
@@ -416,9 +451,45 @@ export const text = {
       learned: "Learned"
     },
 
+    // My Computer (MyComputerView.vue): two virtual drives of site content.
+    computer: {
+      title: "My Computer",
+      up: "Up",
+      driveC: "JIKU (C:)",
+      driveD: "Lucky Star BOX (D:)",
+      startHere: "START HERE.TXT",
+      myProjects: "My Projects",
+      myPictures: "My Pictures",
+      empty: "This folder is empty.",
+      startCue: "New here? Open JIKU (C:), then START HERE.TXT.",
+      discIntro: "Desktop accessories from the Lucky Star BOX, rebuilt for the browser.",
+      stickyNotes: "Konata Sticky Notes",
+      fusenTitle: "らき☆すた 簡易付箋紙こなた",
+      mediaPlayer: "Lucky Star Media Player",
+      playerTitle: "らき☆すた ミュージックプレイヤーこなた",
+      typing1: "Lucky Star Typing 1",
+      typing3: "Lucky Star Typing 3",
+      typingTitle: "らき☆すた\u3000ミニタイピングゲーム",
+      clock: "Konata Clock",
+      calendar: "Lucky Star Calendar",
+      shown: "{name} is now on the desktop."
+    },
+
+    // Music player (KonataPlayer.vue): labels for its buttons and screen readers
+    player: {
+      previous: "Previous track",
+      play: "Play",
+      stop: "Stop",
+      next: "Next track",
+      playing: "playing",
+      stopped: "stopped",
+      failed: "Can't play track"
+    },
+
     desktop: {
       label: "Desktop",
       home: "Home",
+      computer: "My Computer",
       hobbies: "Hobbies.exe",
       chatroom: "ChatRoom.exe",
       projects: "Projects",
@@ -474,7 +545,7 @@ export const text = {
     },
     taskbar: {
       label: "Taskbar",
-      launcher: "Jiku",
+      launcher: "Start",
       menuLabel: "Jiku Labs menu",
       menuBanner: "Jiku Labs",
       home: "Home",
@@ -482,9 +553,8 @@ export const text = {
       chatroom: "ChatRoom",
       running: "Open windows",
       tray: "System tray",
-      musicOn: "Music: On",
-      musicOff: "Music: Off",
-      musicLabel: "Background music",
+      player: "Media Player",
+      playerPlaying: "Media Player (playing)",
       switchLanguage: "Switch to French",
       clock: "Current time"
     },

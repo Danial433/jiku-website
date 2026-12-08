@@ -211,7 +211,7 @@ const characterMenuOpen = ref(false);
 const showNotice = ref(true);
 const noticeRef = ref(null);
 // Same icon as the ChatRoom.exe desktop shortcut.
-const shortcutIcon = `${import.meta.env.BASE_URL}win95-icons/netmeeting-chat.png`;
+const shortcutIcon = `${import.meta.env.BASE_URL}jiku-icons/chat.png`;
 const { identity } = useIdentity();
 
 const chatInput = ref("");

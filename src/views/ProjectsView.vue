@@ -189,8 +189,9 @@ const ids = { address: `explorer-address-${n}`, hint: `explorer-hint-${n}` };
 const rootRef = ref(null);
 const detailsHeadingRef = ref(null);
 
-// Real Windows 95/98 icons (public/win95-icons, see its README for provenance).
-const icon = (name) => `${import.meta.env.BASE_URL}win95-icons/${name}.png`;
+// Jiku OS desktop shortcut icons: original 32x32 pixel art (public/jiku-icons/*.png,
+// source in art/desktop-icons).
+const icon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.png`;
 
 // Original project art (art/project-icons): 32x32 in the file pane and details
 // header, a simplified 16x16 in the tree and address bar.
@@ -203,7 +204,7 @@ const projectIcon = (id, size) => `${import.meta.env.BASE_URL}project-icons/${id
 const folders = computed(() => {
   const list = {
     desktop: { label: ex.value.desktop, icon: icon("display"), parent: null },
-    computer: { label: ex.value.myComputer, icon: icon("my-computer"), parent: "desktop" },
+    computer: { label: ex.value.myComputer, icon: icon("computer"), parent: "desktop" },
     projects: { label: t.value.desktop.projects, icon: icon("folder"), parent: "desktop" }
   };
   // Keyed by the project's stable id (titles differ between EN and FR).
@@ -258,9 +259,9 @@ const treeNodes = computed(() =>
 const items = computed(() => {
   if (location.value === "computer") {
     return [
-      { key: "app-home", label: t.value.desktop.home, icon: icon("my-computer"), app: "home" },
-      { key: "app-hobbies", label: t.value.desktop.hobbies, icon: icon("joystick"), app: "hobbies" },
-      { key: "app-chatroom", label: t.value.desktop.chatroom, icon: icon("netmeeting-chat"), app: "chatroom" }
+      { key: "app-home", label: t.value.desktop.home, icon: icon("computer"), app: "home" },
+      { key: "app-hobbies", label: t.value.desktop.hobbies, icon: icon("games"), app: "hobbies" },
+      { key: "app-chatroom", label: t.value.desktop.chatroom, icon: icon("chat"), app: "chatroom" }
     ];
   }
   return Object.entries(folders.value)

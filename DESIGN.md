@@ -159,9 +159,11 @@ A fixed bottom bar, full width, raised bevel on `face`, 36–40px tall (44px on 
 
 - **Start-style button** on the left: a sakura icon plus "Jiku". It opens the navigation menu. Name it something original, not "Start".
 - **Window buttons** for the main routes (Home, Hobbies.exe, ChatRoom). The current route shows the pressed (sunken) state. This gives the site the active navigation state the critique asked for.
-- **Tray** on the right in a sunken pane: language toggle (EN/FR), the music toggle with an icon and a text label ("Music: On"), and optionally a clock.
+- **Tray** on the right in a sunken pane: desktop companions menu, the music player shortcut (a note icon; a small sakura dot while music plays), language toggle (EN/FR), and the clock (hidden under 420px).
 
-The background music player moves from the floating corner button into the tray. Its behaviour stays exactly as specified: 5% volume (`0.05`), starts on entry, remembers "off".
+Music lives in `useMusicPlayer.js`: one audio element for the whole site, created on the first Play press, following the original Lucky Star music player's rules (Play restarts the track, Stop keeps the time, fixed track lengths then the next track). The tray shortcut and Lucky Star BOX (D:) open or bring forward its faithful recreation, `components/accessories/KonataPlayer.vue`. Nothing plays until the visitor presses Play; entering the desktop is silent. Closing the window keeps the music playing; reopening shows the same track and time. Volume stays at 5% (`0.05`). Its art and the ten tracks are in `public/lucky-star-box/player/` (published with permission). Reference: `plans/lucky-star-box-typing-player.md`.
+
+Under 640px the window buttons keep their 44px touch size and the strip between the Jiku button and the tray scrolls sideways (no scrollbar); the active window's button is scrolled into view.
 
 Page content gets bottom padding equal to the taskbar height so nothing hides behind it. On mobile, the taskbar keeps the Start button and tray; route buttons move into the Start menu.
 
@@ -191,8 +193,8 @@ A new theme must list its measured ratios here before it ships. Classic Teal is 
 
 ### Desktop icons (`DesktopIcons.vue`)
 
-- Five shortcuts: Home (the Home window and the four About windows), Hobbies.exe (every `/hobbies` window), ChatRoom.exe (`/chatroom`), Projects (the Projects window), Display Properties (opens the dialog).
-- Real Windows 95/98 icon art at its native 32×32, drawn pixel-sharp (`public/win95-icons/`): My Computer (Home), Game Controllers joystick (Hobbies.exe), NetMeeting (ChatRoom.exe), the owner's own pink pixel folder from their laptop's icon pack (Projects), Display control panel (Display Properties). Copied from the `@react95/icons` npm package (not a dependency). **Microsoft artwork, not cleared for redistribution:** confirm permission before deploying publicly (see that folder's README). Route shortcuts carry the shortcut-arrow badge.
+- Five shortcuts: My Computer (the My Computer window; Home itself is in the Start menu and at `C:\START HERE.TXT`), Hobbies.exe (every `/hobbies` window), ChatRoom.exe (`/chatroom`), Projects (the Projects window), Display Properties (opens the dialog).
+- Original Jiku OS pixel icons at their native 32×32, drawn pixel-sharp (`public/jiku-icons/computer.png`, `games.png`, `chat.png`, `folder.png`, `display.png`; editable grid source in `art/desktop-icons/v1/icons.json`): a mint CRT with a sakura on screen (My Computer), a pink gamepad (Hobbies.exe), mint and pink speech bubbles (ChatRoom.exe), a pink folder (Projects), a monitor with pastel colour bars and a paintbrush (Display Properties). Site palette: `#1f3329` outline, mint ramp `#ffffff`/`#e8f5ee`/`#cfe3d8`/`#a9c2b5`/`#6f9182`, sakura `#ffd6e0`/`#ff8fab`/`#d9577f`/`#a3264f`; light from the top left. Also used in the Start menu, My Computer and Projects. Route shortcuts carry the shortcut-arrow badge.
 - Label: Pixelify Sans 13px in desktop ink. On hover, keyboard focus and when selected it takes the `--win-select` fill with white text and a dotted focus line, like a selected Win95 icon.
 - Opening works like a real shortcut: a mouse click selects, a **double-click** opens. Enter opens from the keyboard. A tap opens on touch screens, where a double-tap would zoom. Opening an app that is already open only brings its window into view.
 - Placement from 1024px up: free on the wallpaper, in a layer under the windows (z 6, above the companions). Icons start on a diagonal along the wallpaper's film strip: the line `y = 784 − 0.56x` in wallpaper pixels, mapped through the same `cover` transform as the wallpaper. Mouse and pen drag them 1:1 (4px threshold); arrow keys move a focused icon (Shift: 40px). Moved positions are saved in `localStorage` `jiku-desktop-icons` and clamped to the viewport when drawn. Tray menu → "Reset layout" puts icons back on the film. The selected icon sits above the others.
@@ -235,6 +237,15 @@ The owner's real desktop accessories, rebuilt for the browser from their origina
 - **Tray menu** (smiley button in the taskbar tray): show/hide each companion, pause the dance, keep on top, change the calendar picture, reset layout. `role=menu` with checkbox items, arrow keys, Esc returns focus.
 - **Assets:** `public/lucky-star/`, produced by `scripts/lucky-star/build_assets.py` from the extracted inspection copies (never the installed originals). About 1.4 MB in total; 900 KB of it is the dancer atlas.
 - **Permission:** these are copyrighted Lucky Star accessory assets that have **not** been cleared for public redistribution. The owner chose to commit them; confirm permission before deploying publicly, or remove `public/lucky-star/` and the `lucky-star` theme (the site works without them, falling back to Sakura Mint).
+
+### My Computer and the Lucky Star BOX (`MyComputerView.vue`)
+
+- An Explorer window over two **virtual drives of site content** (never the visitor's files). Toolbar: Back, Up, address bar; large-icon listbox; status bar. Same interaction as the Projects explorer: click selects, double-click / Enter / tap opens, Backspace or Alt+Left goes back, Alt+Up goes up. A sakura-soft "New here?" cue sits at the top of My Computer.
+- **JIKU (C:)**: `START HERE.TXT` (opens Home), My Projects (opens the Projects window), My Pictures (empty for now).
+- **Lucky Star BOX (D:)**: only accessories that work: Konata Sticky Notes, the music player, Lucky Star Typing 1 and 3; plus Konata Clock and Lucky Star Calendar (these two show the existing companions). Unbuilt programs are not listed.
+- **Konata Sticky Notes** (`components/accessories/KonataFusen.vue`): a faithful recreation of the original `ls-fusenkn.exe`, not a Jiku OS design: borderless 300×100 note with the original art and window region, original hotspots, byte-exact text layout and edit window. Reference and deviations: `plans/lucky-star-box-fusen.md`. The art is in `public/lucky-star-box/fusen/` (published with permission).
+- **Music player and typing games** (`components/accessories/KonataPlayer.vue`, `LuckyTyping.vue`): faithful canvas recreations of the originals, not Jiku OS designs: borderless windows shaped by the original regions, original art, sounds, hotspots and rules. Reference and deviations: `plans/lucky-star-box-typing-player.md`.
+- Icons for drives, files and accessories are original 32px pixel SVGs in `public/jiku-icons/` (no third-party art). The Konata portrait in the player and note reuses `launcher-konata.png`.
 
 ### Start menu
 

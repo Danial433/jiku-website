@@ -42,7 +42,7 @@ export const ICON_SIZE = { width: 76, height: 84 };
   spot of the picture at any viewport size.
 */
 const DEFAULT_SPOTS = {
-  home: { x: 63, y: 611 },
+  computer: { x: 63, y: 611 },
   hobbies: { x: 188, y: 539 },
   chatroom: { x: 304, y: 489 },
   projects: { x: 434, y: 443 },
@@ -50,7 +50,7 @@ const DEFAULT_SPOTS = {
 };
 
 export function filmPosition(key, viewport, taskbarHeight) {
-  const spot = DEFAULT_SPOTS[key] ?? DEFAULT_SPOTS.home;
+  const spot = DEFAULT_SPOTS[key] ?? DEFAULT_SPOTS.computer;
   return clampIcon(
     spot.x * (viewport.width / 1280) - ICON_SIZE.width / 2,
     spot.y * (viewport.height / 1024) - ICON_SIZE.height / 2,

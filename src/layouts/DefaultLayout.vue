@@ -9,7 +9,7 @@
     <JikuParticles />
     <EntranceOverlay />
 
-    <!-- Taskbar also hosts BackgroundMusic, so the music survives route changes. -->
+    <!-- Music lives in useMusicPlayer.js (one audio for the site); the taskbar opens its player. -->
     <TaskbarComponent />
     <DisplayProperties />
 

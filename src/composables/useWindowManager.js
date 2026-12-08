@@ -1,11 +1,13 @@
 import { computed, reactive } from "vue";
+import { fusenAssets, playerAssets, typingAssets } from "@/data/luckyStarBox";
 
 /*
 |--------------------------------------------------------------------------
 | Jiku OS window manager (one window per app)
 |--------------------------------------------------------------------------
 |
-| Each app (Home, Projects, Hobbies.exe, ChatRoom.exe) is ONE floating window,
+| Each app (Home, Projects, Hobbies.exe, ChatRoom.exe, My Computer and the
+| Lucky Star BOX accessories) is ONE floating window,
 | as in a Windows 95 program. The site starts on an empty desktop; apps open
 | from a desktop icon (double-click), the Start menu, the taskbar or a direct
 | link (/hobbies, /chatroom).
@@ -21,7 +23,16 @@ export const APPS = {
   home: { route: "/", icon: "pixelarticons:home", size: [900, 660] },
   projects: { route: "/", icon: "pixelarticons:folder", size: [980, 660] },
   hobbies: { route: "/hobbies", icon: "pixelarticons:gamepad", size: [960, 700] },
-  chatroom: { route: "/chatroom", icon: "pixelarticons:message", size: [820, 660] }
+  chatroom: { route: "/chatroom", icon: "pixelarticons:message", size: [820, 660] },
+  // My Computer and the Lucky Star BOX accessories (no address of their own).
+  computer: { route: "/", icon: "pixelarticons:computer", size: [640, 440] },
+  // Konata Sticky Notes: a borderless 300x100 note (KonataFusen.vue) with the
+  // original program icon (see src/data/luckyStarBox.js).
+  notes: { route: "/", icon: "pixelarticons:sticky-note-text", image: fusenAssets.icon, size: [300, 100] },
+  // Borderless canvas recreations (src/components/accessories), same icon.
+  player: { route: "/", icon: "pixelarticons:music", image: playerAssets.icon, size: [300, 136] },
+  typing1: { route: "/", icon: "pixelarticons:keyboard", image: typingAssets.icon, size: [400, 220] },
+  typing3: { route: "/", icon: "pixelarticons:keyboard", image: typingAssets.icon, size: [400, 220] }
 };
 
 // Taskbar height (matches --taskbar-h: 48px, 40px from 640px up).
