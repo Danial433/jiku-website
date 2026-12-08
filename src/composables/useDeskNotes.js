@@ -17,7 +17,8 @@ import { computed, ref } from "vue";
 // Hidden from the Start menu in production builds until the editor is ready.
 export const DESK_NOTES_ENABLED = import.meta.env.DEV;
 
-const NOTES_URL = "https://api.jikulabs.xyz/notes";
+// The Worker (jiku-labs-api). VITE_DESK_API=http://localhost:8787 points dev at a local Worker.
+export const DESK_API = import.meta.env.VITE_DESK_API || "https://api.jikulabs.xyz";
 
 const notes = ref([]);
 const loading = ref(false);
@@ -33,7 +34,7 @@ async function fetchNotes() {
     return (await import("@/data/deskNotesFixtures")).deskNoteFixtures;
   }
 
-  const response = await fetch(NOTES_URL, { cache: "no-store", headers: { Accept: "application/json" } });
+  const response = await fetch(`${DESK_API}/notes`, { cache: "no-store", headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`Notes request failed with status ${response.status}`);
   const data = await response.json();
   if (!Array.isArray(data?.notes)) throw new Error("Unexpected notes response");

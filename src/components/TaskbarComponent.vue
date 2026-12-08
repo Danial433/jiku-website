@@ -201,6 +201,7 @@ function appTitle(id) {
     hobbies: desk.value.hobbies,
     computer: t.value.computer.title,
     desk: t.value.deskNotes.title,
+    editor: t.value.deskEditor.title,
     notes: t.value.computer.fusenTitle,
     player: t.value.computer.playerTitle,
     typing1: t.value.computer.typingTitle,
@@ -217,7 +218,10 @@ const menuApps = computed(() =>
     ["projects", shortcutIcon("folder")],
     ["hobbies", shortcutIcon("games")],
     ...(DESK_NOTES_ENABLED ? [["desk", jikuIcon("desk-notes")]] : [])
-  ].map(([id, image]) => ({ key: id, label: appTitle(id), image }))
+  ]
+    .map(([id, image]) => ({ key: id, label: appTitle(id), image }))
+    // Admin Login opens the Desk Editor, which handles the real sign-in.
+    .concat(DESK_NOTES_ENABLED ? [{ key: "editor", label: t.value.deskEditor.menu, image: jikuIcon("text-file") }] : [])
 );
 
 const menuOpen = ref(false);

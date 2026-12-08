@@ -31,6 +31,7 @@ const ProjectsView = defineAsyncComponent(() => import("@/views/ProjectsView.vue
 const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
 const MyComputerView = defineAsyncComponent(() => import("@/views/MyComputerView.vue"));
 const DeskNotesView = defineAsyncComponent(() => import("@/views/DeskNotesView.vue"));
+const DeskEditorView = defineAsyncComponent(() => import("@/views/DeskEditorView.vue"));
 const KonataFusen = defineAsyncComponent(() => import("@/components/accessories/KonataFusen.vue"));
 const KonataPlayer = defineAsyncComponent(() => import("@/components/accessories/KonataPlayer.vue"));
 const LuckyTyping = defineAsyncComponent(() => import("@/components/accessories/LuckyTyping.vue"));
@@ -49,6 +50,7 @@ const apps = computed(() => [
   { id: "hobbies", title: t.value.desktop.hobbies, component: DiaryView },
   { id: "computer", title: t.value.computer.title, component: MyComputerView },
   { id: "desk", title: t.value.deskNotes.title, component: DeskNotesView },
+  { id: "editor", title: t.value.deskEditor.title, component: DeskEditorView },
   { id: "notes", title: t.value.computer.fusenTitle, component: KonataFusen, bare: true },
   { id: "player", title: t.value.computer.playerTitle, component: KonataPlayer, bare: true },
   { id: "typing1", title: t.value.computer.typingTitle, component: LuckyTyping, bare: true, props: { id: "typing1" } },
@@ -60,6 +62,13 @@ watch(activeId, (id) => {
   const path = id ? APPS[id].route : "/";
   if (route.path !== path) router.replace(path);
 });
+
+// Back from the Access sign-in (/admin/login adds ?desk-editor=1): open the
+// Desk Editor and drop the flag from the address.
+if (route.query["desk-editor"] !== undefined) {
+  open("editor", viewport);
+  router.replace({ path: route.path, query: {} });
+}
 
 // A direct link or Back/Forward to an app page opens that app.
 watch(
