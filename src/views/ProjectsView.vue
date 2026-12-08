@@ -260,8 +260,7 @@ const items = computed(() => {
   if (location.value === "computer") {
     return [
       { key: "app-home", label: t.value.desktop.home, icon: icon("computer"), app: "home" },
-      { key: "app-hobbies", label: t.value.desktop.hobbies, icon: icon("games"), app: "hobbies" },
-      { key: "app-chatroom", label: t.value.desktop.chatroom, icon: icon("chat"), app: "chatroom" }
+      { key: "app-hobbies", label: t.value.desktop.hobbies, icon: icon("games"), app: "hobbies" }
     ];
   }
   return Object.entries(folders.value)

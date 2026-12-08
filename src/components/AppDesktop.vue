@@ -29,7 +29,6 @@ import { text } from "@/translations/portfolioText";
 
 const ProjectsView = defineAsyncComponent(() => import("@/views/ProjectsView.vue"));
 const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
-const ChatroomView = defineAsyncComponent(() => import("@/views/ChatroomView.vue"));
 const MyComputerView = defineAsyncComponent(() => import("@/views/MyComputerView.vue"));
 const DeskNotesView = defineAsyncComponent(() => import("@/views/DeskNotesView.vue"));
 const KonataFusen = defineAsyncComponent(() => import("@/components/accessories/KonataFusen.vue"));
@@ -48,7 +47,6 @@ const apps = computed(() => [
   { id: "home", title: t.value.desktop.home, component: HomeView },
   { id: "projects", title: t.value.home.projectsTitle, component: ProjectsView },
   { id: "hobbies", title: t.value.desktop.hobbies, component: DiaryView },
-  { id: "chatroom", title: t.value.desktop.chatroom, component: ChatroomView },
   { id: "computer", title: t.value.computer.title, component: MyComputerView },
   { id: "desk", title: t.value.deskNotes.title, component: DeskNotesView },
   { id: "notes", title: t.value.computer.fusenTitle, component: KonataFusen, bare: true },

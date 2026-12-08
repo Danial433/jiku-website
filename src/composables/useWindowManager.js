@@ -6,11 +6,11 @@ import { fusenAssets, playerAssets, typingAssets } from "@/data/luckyStarBox";
 | Jiku OS window manager (one window per app)
 |--------------------------------------------------------------------------
 |
-| Each app (Home, Projects, Hobbies.exe, ChatRoom.exe, My Computer and the
+| Each app (Home, Projects, Hobbies.exe, Desk Notes, My Computer and the
 | Lucky Star BOX accessories) is ONE floating window,
 | as in a Windows 95 program. The site starts on an empty desktop; apps open
 | from a desktop icon (double-click), the Start menu, the taskbar or a direct
-| link (/hobbies, /chatroom).
+| link (/hobbies).
 |
 | Per app: state (closed | open | minimized), maximized, geometry (x, y, w, h)
 | and z (focus order). The open window with the highest z is the active one:
@@ -23,7 +23,6 @@ export const APPS = {
   home: { route: "/", icon: "pixelarticons:home", size: [900, 660] },
   projects: { route: "/", icon: "pixelarticons:folder", size: [980, 660] },
   hobbies: { route: "/hobbies", icon: "pixelarticons:gamepad", size: [960, 700] },
-  chatroom: { route: "/chatroom", icon: "pixelarticons:message", size: [820, 660] },
   // My Computer and the Lucky Star BOX accessories (no address of their own).
   computer: { route: "/", icon: "pixelarticons:computer", size: [640, 440] },
   // Desk Notes (Bulletin.exe): the owner's short notes (DeskNotesView.vue).

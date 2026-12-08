@@ -61,7 +61,6 @@ const appTitle = computed(() => {
     home: t.value.desktop.home,
     projects: t.value.home.projectsTitle,
     hobbies: t.value.desktop.hobbies,
-    chatroom: t.value.desktop.chatroom,
     computer: t.value.computer.title
   }[app];
 });

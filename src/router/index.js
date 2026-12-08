@@ -41,12 +41,8 @@ const router = createRouter({
           component: Desktop,
           meta: { app: "hobbies" }
         },
-        {
-          path: "chatroom",
-          name: "chatroom",
-          component: Desktop,
-          meta: { app: "chatroom" }
-        }
+        // ChatRoom was removed; old links land on the desktop.
+        { path: "chatroom", redirect: "/" }
       ]
     }
   ]

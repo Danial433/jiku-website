@@ -199,7 +199,6 @@ function appTitle(id) {
     home: desk.value.home,
     projects: t.value.home.projectsTitle,
     hobbies: desk.value.hobbies,
-    chatroom: desk.value.chatroom,
     computer: t.value.computer.title,
     desk: t.value.deskNotes.title,
     notes: t.value.computer.fusenTitle,
@@ -217,7 +216,6 @@ const menuApps = computed(() =>
     ["home", jikuIcon("text-file")],
     ["projects", shortcutIcon("folder")],
     ["hobbies", shortcutIcon("games")],
-    ["chatroom", shortcutIcon("chat")],
     ...(DESK_NOTES_ENABLED ? [["desk", jikuIcon("desk-notes")]] : [])
   ].map(([id, image]) => ({ key: id, label: appTitle(id), image }))
 );

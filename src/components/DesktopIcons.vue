@@ -98,12 +98,6 @@ const shortcuts = computed(() => [
     launch: () => openApp("hobbies", viewport)
   },
   {
-    key: "chatroom",
-    label: desk.value.chatroom,
-    image: icon("chat"),
-    launch: () => openApp("chatroom", viewport)
-  },
-  {
     key: "projects",
     label: desk.value.projects,
     image: icon("folder"),

@@ -155,7 +155,7 @@
 }
 
 /*
-  My desktop: the Home, Projects, ChatRoom and Hobbies windows and the welcome dialog
+  My desktop: the Home, Projects and Hobbies windows and the welcome dialog
   take pastel pink chrome to match the wallpaper. Scoped to those roots, so the
   taskbar (except its open Start menu), the other apps and the other themes
   keep the shared mint tokens.
@@ -165,7 +165,6 @@
 */
 [data-theme="lucky-star"] [data-app-window="home"],
 [data-theme="lucky-star"] [data-app-window="projects"],
-[data-theme="lucky-star"] [data-app-window="chatroom"],
 [data-theme="lucky-star"] [data-app-window="hobbies"],
 [data-theme="lucky-star"] [data-app-window="computer"],
 [data-theme="lucky-star"] [data-app-window="desk"],
@@ -187,45 +186,12 @@
 /* The window body's Tailwind text-ink is a fixed hex; follow the plum token here. */
 [data-theme="lucky-star"] [data-app-window="home"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="projects"] .app-window__body,
-[data-theme="lucky-star"] [data-app-window="chatroom"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="hobbies"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="computer"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="desk"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="notes"] .app-window__body {
   color: var(--win-ink);
 }
-
-/*
-  Lucky Star blush for the older mint surface: the ChatRoom live chat panel
-  (hidden while LIVE_CHAT_ENABLED is false). It uses fixed mint Tailwind hexes,
-  so its root carries .mint-skin and the hexes are remapped here, under Lucky Star only.
-  Mint -> blush: #f4fff9 -> #fff4f9, #d7f5e6 -> #ffe6f1, #7ed9ad -> #f2b3cf
-  (fills) / #c27a9f (borders), #3f9f73 -> #a3264f, #1f3329 -> #3d1838.
-  Measured: plum on #f2b3cf 8.75:1, plum on #fff4f9 14.11:1.
-*/
-[data-theme="lucky-star"] .mint-skin { color: #3d1838; }
-[data-theme="lucky-star"] .mint-skin .text-\[\#1f3329\] { color: #3d1838; }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#f4fff9\] { background-color: #fff4f9; }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#f4fff9\]\/80 { background-color: rgb(255 244 249 / 0.8); }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\] { background-color: #ffe6f1; }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\]\/50 { background-color: rgb(255 230 241 / 0.5); }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\] { background-color: #f2b3cf; }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/25 { background-color: rgb(242 179 207 / 0.25); }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/30 { background-color: rgb(242 179 207 / 0.3); }
-[data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#d7f5e6\]:hover { background-color: #ffe6f1; }
-[data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#7ed9ad\]\/30:hover { background-color: rgb(242 179 207 / 0.3); }
-[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/30 { border-color: rgb(194 122 159 / 0.3); }
-[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/40 { border-color: rgb(194 122 159 / 0.4); }
-[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/50 { border-color: rgb(194 122 159 / 0.5); }
-[data-theme="lucky-star"] .mint-skin .focus\:border-\[\#3f9f73\]:focus { border-color: #a3264f; }
-[data-theme="lucky-star"] .mint-skin .jiku-card {
-  background: rgb(255 244 249 / 0.78);
-  border-color: rgb(194 122 159 / 0.35);
-  box-shadow: 0 20px 50px rgb(163 38 79 / 0.14);
-}
-[data-theme="lucky-star"] .mint-skin .chat-markdown blockquote { border-left-color: rgb(194 122 159 / 0.8); }
-[data-theme="lucky-star"] .mint-skin .chat-markdown code { background: rgb(242 179 207 / 0.35); }
-[data-theme="lucky-star"] .mint-skin .chat-markdown pre { background: rgb(61 24 56 / 0.08); }
 
 @media (max-width: 700px) {
   [data-theme="lucky-star"] {
@@ -855,14 +821,6 @@
 .bg-pattern {
   background-image: radial-gradient(circle at 20px 20px, rgba(126, 217, 173, 0.22) 2px, transparent 2px);
   background-size: 40px 40px;
-}
-
-.jiku-card {
-  color: var(--win-ink);
-  background: rgba(244, 255, 249, 0.78);
-  border: 1px solid rgba(126, 217, 173, 0.35);
-  box-shadow: 0 20px 50px rgba(63, 159, 115, 0.16);
-  backdrop-filter: blur(16px);
 }
 
 .jiku-float {

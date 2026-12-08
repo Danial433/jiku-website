@@ -97,7 +97,6 @@ export const text = {
       home: "Accueil",
       computer: "Poste de travail",
       hobbies: "Hobbies.exe",
-      chatroom: "ChatRoom.exe",
       projects: "Projets",
       display: "Propriétés d’affichage",
       iconHint: "Appuyez ou faites Entrée pour ouvrir.",
@@ -144,14 +143,7 @@ export const text = {
     entrance: {
       title: "Bienvenue sur mon bureau.",
       message: "Entre et jette un œil.",
-      enter: "Entrer sur le bureau",
-      identify: "Code d'identité…",
-      codeLabel: "Code d'identité",
-      verify: "Vérifier",
-      checking: "Vérification…",
-      cancel: "Annuler",
-      invalid: "Code d'identité invalide.",
-      unreachable: "Impossible de vérifier l'identité pour le moment."
+      enter: "Entrer sur le bureau"
     },
     taskbar: {
       label: "Barre des tâches",
@@ -160,7 +152,6 @@ export const text = {
       menuBanner: "Jiku Labs",
       home: "Accueil",
       hobbies: "Loisirs",
-      chatroom: "ChatRoom",
       running: "Fenêtres ouvertes",
       tray: "Zone de notification",
       player: "Lecteur multimédia",
@@ -480,7 +471,6 @@ export const text = {
       home: "Home",
       computer: "My Computer",
       hobbies: "Hobbies.exe",
-      chatroom: "ChatRoom.exe",
       projects: "Projects",
       display: "Display Properties",
       iconHint: "Tap or press Enter to open.",
@@ -527,14 +517,7 @@ export const text = {
     entrance: {
       title: "Welcome to my desktop.",
       message: "Come in and have a look around.",
-      enter: "Enter desktop",
-      identify: "Identity code…",
-      codeLabel: "Identity code",
-      verify: "Verify",
-      checking: "Checking…",
-      cancel: "Cancel",
-      invalid: "Invalid identity code.",
-      unreachable: "Could not verify identity right now."
+      enter: "Enter desktop"
     },
     taskbar: {
       label: "Taskbar",
@@ -543,7 +526,6 @@ export const text = {
       menuBanner: "Jiku Labs",
       home: "Home",
       hobbies: "Hobbies",
-      chatroom: "ChatRoom",
       running: "Open windows",
       tray: "System tray",
       player: "Media Player",

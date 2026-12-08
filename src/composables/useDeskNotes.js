@@ -41,7 +41,7 @@ async function fetchNotes() {
 }
 
 // Jiku OS apps a note may open.
-export const LINKABLE_APPS = ["home", "projects", "hobbies", "chatroom", "computer"];
+export const LINKABLE_APPS = ["home", "projects", "hobbies", "computer"];
 
 // Only https/http links and the apps above are allowed; anything else is
 // dropped, so a bad link can never become a script or a broken target.

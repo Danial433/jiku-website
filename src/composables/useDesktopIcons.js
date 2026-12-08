@@ -44,7 +44,6 @@ export const ICON_SIZE = { width: 76, height: 84 };
 const DEFAULT_SPOTS = {
   computer: { x: 63, y: 611 },
   hobbies: { x: 188, y: 539 },
-  chatroom: { x: 304, y: 489 },
   projects: { x: 434, y: 443 },
   display: { x: 538, y: 393 }
 };

@@ -2,7 +2,7 @@
   <!--
     Jiku OS welcome dialog. A native <dialog> opened with showModal(), so the
     browser handles the top layer, focus trapping and the inert desktop behind
-    it. It has no title bar controls: the only ways out are the real buttons.
+    it. It has no title bar controls: the only way out is the Enter button.
   -->
   <dialog
     v-if="showEntrance"
@@ -33,94 +33,36 @@
           type="button"
           class="win-btn entrance__default"
           autofocus
-          @click="enterAsVisitor"
+          @click="finishEntry"
         >
           {{ t.enter }}
         </button>
-
-        <button
-          v-if="!identityPanelOpen"
-          ref="identifyRef"
-          type="button"
-          class="win-btn"
-          @click="openIdentityPanel"
-        >
-          {{ t.identify }}
-        </button>
       </div>
-
-      <form
-        v-if="identityPanelOpen"
-        class="entrance__identity"
-        @submit.prevent="verifyIdentity"
-      >
-        <label for="entrance-code" class="entrance__label">{{ t.codeLabel }}</label>
-
-        <input
-          id="entrance-code"
-          ref="codeRef"
-          v-model="identityCode"
-          type="password"
-          autocomplete="current-password"
-          class="win-field"
-          :aria-invalid="identityError ? 'true' : undefined"
-          :aria-describedby="identityError ? 'entrance-error' : undefined"
-        />
-
-        <p v-if="identityError" id="entrance-error" class="entrance__error" role="alert">
-          {{ identityError }}
-        </p>
-
-        <div class="entrance__actions">
-          <button type="submit" class="win-btn" :disabled="isChecking">
-            {{ isChecking ? t.checking : t.verify }}
-          </button>
-
-          <button type="button" class="win-btn" @click="closeIdentityPanel">
-            {{ t.cancel }}
-          </button>
-        </div>
-      </form>
     </div>
   </dialog>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from "vue";
-import { useIdentity } from "@/composables/useIdentity";
+import { computed, onMounted, ref } from "vue";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 import PixelMug from "@/components/PixelMug.vue";
 
-const API_IDENTIFY_URL = "https://api.jikulabs.xyz/identify";
-
-const { setIdentity, clearIdentity } = useIdentity();
 const { currentLanguage } = useLanguage();
 const t = computed(() => text[currentLanguage.value].entrance);
 
 const showEntrance = ref(sessionStorage.getItem("jiku-entered") !== "true");
-const identityPanelOpen = ref(false);
-const identityCode = ref("");
-// Error keys ("invalid" / "unreachable"), so the message follows EN/FR switches.
-const identityErrorKey = ref("");
-const identityError = computed(() => (identityErrorKey.value ? t.value[identityErrorKey.value] : ""));
-const isChecking = ref(false);
-
 const dialogRef = ref(null);
-const identifyRef = ref(null);
-const codeRef = ref(null);
 
 onMounted(() => {
   if (showEntrance.value) dialogRef.value?.showModal();
 });
 
 // Esc never skips the welcome (entry also starts the music and marks the
-// session). Inside the identity form it backs out to the main choice.
-// Handled on keydown too: a cancelled keydown stops the browser from sending
-// a close request at all (Chromium force-closes on a repeated Esc otherwise).
+// session). Handled on keydown too: a cancelled keydown stops the browser from
+// sending a close request at all (Chromium force-closes on a repeated Esc otherwise).
 function onCancel(event) {
   event.preventDefault();
-  if (identityPanelOpen.value) closeIdentityPanel();
 }
 
 // Safety net if a browser still closes the modal: until the visitor has
@@ -136,59 +78,6 @@ function finishEntry() {
   sessionStorage.setItem("jiku-entered", "true");
   showEntrance.value = false;
   window.dispatchEvent(new Event("jiku-entered"));
-}
-
-function enterAsVisitor() {
-  clearIdentity();
-  finishEntry();
-}
-
-async function openIdentityPanel() {
-  identityPanelOpen.value = true;
-  identityErrorKey.value = "";
-  await nextTick();
-  codeRef.value?.focus();
-}
-
-async function closeIdentityPanel() {
-  identityPanelOpen.value = false;
-  identityCode.value = "";
-  identityErrorKey.value = "";
-  await nextTick();
-  identifyRef.value?.focus();
-}
-
-async function verifyIdentity() {
-  const code = identityCode.value.trim();
-
-  if (!code || isChecking.value) return;
-
-  isChecking.value = true;
-  identityErrorKey.value = "";
-
-  try {
-    const response = await fetch(API_IDENTIFY_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ code })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-      identityErrorKey.value = "invalid";
-      return;
-    }
-
-    setIdentity(data.identity);
-    finishEntry();
-  } catch (error) {
-    identityErrorKey.value = "unreachable";
-  } finally {
-    isChecking.value = false;
-  }
 }
 </script>
 
@@ -266,27 +155,6 @@ async function verifyIdentity() {
 .entrance__default:focus {
   outline: 1px dotted var(--win-ink);
   outline-offset: -5px;
-}
-
-/* Identity form, set off by an etched line. */
-.entrance__identity {
-  margin-top: 1rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--win-shadow);
-  box-shadow: inset 0 1px 0 var(--win-light);
-}
-
-.entrance__label {
-  display: block;
-  margin-bottom: 0.375rem;
-  font-family: var(--win-font-pixel);
-  font-size: 0.9375rem;
-}
-
-.entrance__error {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: #a3261f;
 }
 
 @media (pointer: coarse) {
