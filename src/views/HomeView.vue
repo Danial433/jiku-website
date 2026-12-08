@@ -22,17 +22,6 @@
             <h1 class="sheet__name">{{ t.hero.nickname }}</h1>
             <p class="sheet__intro">{{ t.hero.description }}</p>
 
-            <!-- Latest news: newest first, dated, edited by hand. -->
-            <section class="news" :aria-labelledby="ids.news">
-              <h2 :id="ids.news" class="news__title">{{ t.home.newsTitle }}</h2>
-              <ul class="news__list">
-                <li v-for="item in t.home.news" :key="item.date + item.text" class="news__item">
-                  <time :datetime="item.date" class="news__date">{{ item.date }}</time>
-                  <span>{{ item.text }}</span>
-                </li>
-              </ul>
-            </section>
-
             <ul class="sheet__links">
               <li v-for="soc in social" :key="soc.name">
                 <a :href="soc.url" target="_blank" rel="noopener noreferrer" class="win-btn">
@@ -160,7 +149,7 @@ const { open: openApp } = useWindowManager();
 const { viewport } = useCompanions();
 
 const n = ++homeCount;
-const ids = { news: `home-news-${n}`, qa: `home-qa-${n}`, shelf: `home-shelf-${n}`, tools: `home-tools-${n}` };
+const ids = { qa: `home-qa-${n}`, shelf: `home-shelf-${n}`, tools: `home-tools-${n}` };
 
 const social = [
   { url: "https://github.com/danial433", icon: "logos:github-icon", name: "GitHub" },
@@ -314,42 +303,6 @@ function openProjects() {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
-}
-
-/* ---------- Latest news ---------- */
-
-.news {
-  margin-top: 1rem;
-  max-width: 52ch;
-  padding: 0.5rem 0.75rem;
-  background-color: #fde4ef;
-  border: 1px dashed var(--book-rule);
-}
-
-.news__title {
-  font-family: var(--win-font-pixel);
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--book-rose);
-}
-
-.news__list {
-  margin-top: 0.25rem;
-}
-
-.news__item {
-  display: flex;
-  gap: 0.75rem;
-  padding: 0.125rem 0;
-  line-height: 1.5;
-}
-
-.news__date {
-  flex: 0 0 auto;
-  font-family: var(--win-font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.85;
-  color: var(--book-soft);
 }
 
 /* ---------- Mug ---------- */

@@ -171,12 +171,6 @@ export const text = {
     },
 
     home: {
-      newsTitle: "dernières nouvelles",
-      news: [
-        { date: "2026-12-08", text: "j'ai eu ma certification CCNA youpi" },
-        { date: "2026-12-06", text: "je sors la meilleure beatmap osu (autoproclamée)" },
-      ],
-
       qaTitle: "q&r",
       qa: [
         { q: "tu fais quoi ?", a: "je lis des mangas et des manhwas, j'écoute de la musique et je joue. c'est à peu près tout mon temps libre. ah et java maintenant. pour les cours." },
@@ -190,7 +184,7 @@ export const text = {
 
       shelfTitle: "sur mon étagère",
       shelf: [
-        { key: "osu", title: "osu!", text: "je clique sur des cercles en rythme. j'ai fait une beatmap aussi, regarde les nouvelles.", action: "voir mon profil" },
+        { key: "osu", title: "osu!", text: "je clique sur des cercles en rythme. j'ai fait une beatmap aussi.", action: "voir mon profil" },
         { key: "minecraft", title: "serveur minecraft", text: "un serveur entre potes que j'héberge. je suis l'admin, donc techniquement c'est moi le chef. techniquement.", action: "" },
         { key: "site", title: "ce site", text: "le truc que tu regardes là. il grandit tout le temps.", action: "ouvrir les projets" },
       ],
@@ -555,12 +549,6 @@ export const text = {
     },
 
     home: {
-      newsTitle: "latest news",
-      news: [
-        { date: "2026-12-08", text: "i got my CCNA certificate yay" },
-        { date: "2026-12-06", text: "dropping (self-proclaimed) the best osu beatmap" },
-      ],
-
       qaTitle: "q&a",
       qa: [
         { q: "what do you do?", a: "i read manga and manhwa, listen to music and play games. that's most of my free time. oh and java now. for school." },
@@ -574,7 +562,7 @@ export const text = {
 
       shelfTitle: "on my shelf",
       shelf: [
-        { key: "osu", title: "osu!", text: "i click circles to music. i made a beatmap too, check the news.", action: "see my profile" },
+        { key: "osu", title: "osu!", text: "i click circles to music. i made a beatmap too.", action: "see my profile" },
         { key: "minecraft", title: "minecraft server", text: "a friends-only server i host. i'm the admin, so technically i'm in charge. technically.", action: "" },
         { key: "site", title: "this site", text: "the thing you're looking at right now. it keeps growing.", action: "open projects" },
       ],
