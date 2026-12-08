@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "name": "launcher-cat",
+ "canvas": [
+  24,
+  24
+ ],
+ "pivot": [
+  12,
+  24
+ ],
+ "palette": {
+  "o": "#3d1838",
+  "W": "#ffffff",
+  "K": "#ecc9da",
+  "P": "#f2b3cf",
+  "s": "#e0569a"
+ },
+ "frames": [
+  {
+   "name": "launcher-cat",
+   "duration_ms": 100,
+   "rows": [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".....o............o.....",
+    "....oso..........oso....",
+    "....osso........osso....",
+    "...oWssWooooooooWssWo...",
+    "..oWWWWWWWWWWWWWWWWWWo..",
+    "..oWWWWWWWWWWWWWWWWWWo..",
+    ".oWWWWWWWWWWWWWWWWWWWWo.",
+    ".oWWWWWooWWWWWWooWWWWWo.",
+    ".oWWWWoWWoWWWWoWWoWWWWo.",
+    ".oWWPPWWWWWssWWWWWPPWWo.",
+    ".oWWWWWWWWoWWoWWWWWWWWo.",
+    ".oKWWWWWWWWooWWWWWWWWKo.",
+    ".oKWWWWWWWWWWWWWWWWWWKo.",
+    ".oKKWWWWWWWWWWWWWWWWKKo.",
+    "..oKKooooKKKKKKooooKKo..",
+    "...ooWWWWooooooWWWWoo...",
+    "....oWKWWo....oWWKWo....",
+    "....oWKWWo....oWWKWo....",
+    "....oWWWWo....oWWWWo....",
+    "....oooooo....oooooo...."
+   ]
+  }
+ ]
+}

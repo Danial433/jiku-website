@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "name": "project-icons",
+ "canvas": [
+  16,
+  16
+ ],
+ "pivot": [
+  8,
+  16
+ ],
+ "palette": {
+  "o": "#3d1838",
+  "W": "#ffffff",
+  "P": "#f2b3cf",
+  "s": "#e0569a",
+  "h": "#d23a7e",
+  "L": "#f7e6f0",
+  "K": "#ecc9da",
+  "d": "#2c1530",
+  "g": "#b2db7a",
+  "G": "#7cb257",
+  "M": "#4f8547",
+  "Y": "#ffd36e",
+  "A": "#f29a38",
+  "R": "#d9503a",
+  "c": "#7a4330"
+ },
+ "frames": [
+  {
+   "name": "jiku-labs",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    "................",
+    ".oooooooooooooo.",
+    ".osssssssPsWsso.",
+    ".oooooooooooooo.",
+    ".oLLLLLLLLLLLLo.",
+    ".oLLLLLhhLLLLLo.",
+    ".oLLLLLhhLLLLLo.",
+    ".oLLhhhhhhhhLLo.",
+    ".oLLLhhhhhhLLLo.",
+    ".oLLLLhhhhLLLLo.",
+    ".oLLLhhLLhhLLLo.",
+    ".oLLhhLLLLhhLLo.",
+    ".oKKKKKKKKKKKKo.",
+    ".oooooooooooooo.",
+    "................"
+   ]
+  },
+  {
+   "name": "thales",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    "................",
+    ".oooooooooooooo.",
+    ".oggggggggggggo.",
+    ".ogoGGooooGGoMo.",
+    ".ogGGoddddoGGMo.",
+    ".ogGodWssddoGMo.",
+    ".ogGodsddsdoGMo.",
+    ".ogGodsddsdoGMo.",
+    ".ogGoddssddoGMo.",
+    ".ogGGoddddoGGMo.",
+    ".ogoGGooooGGoMo.",
+    ".oMMMMMMMMMMMMo.",
+    ".oooooooooooooo.",
+    "......occo......",
+    "......occo......"
+   ]
+  },
+  {
+   "name": "lorafireguard",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    ".h..oo..h.......",
+    "h..oWso..h......",
+    "h..osho..h......",
+    ".h..oo..h...o...",
+    "....oo.....oRo..",
+    "....oo.....oAo..",
+    "....oo....oRAAo.",
+    "....oo....oAYAo.",
+    "....oo...oRAYAAo",
+    "ooooooooooAYYYAo",
+    "oLLLLLLKooAYWYAo",
+    "oLsLgLLKooAYYYAo",
+    "oKKKKKKKo.oAAAo.",
+    "ooooooooo..ooo..",
+    "................"
+   ]
+  },
+  {
+   "name": "mini-assistant-sante",
+   "duration_ms": 100,
+   "rows": [
+    "................",
+    "..oooooooooooo..",
+    "..oWPPPPPPPPKo..",
+    "..oPooooooooKo..",
+    "..oPoddddddoKo..",
+    "..oPoddgdddoKo..",
+    "..oPoggddggoKo..",
+    "..oPodddgddoKo..",
+    "..oPooooooooKo..",
+    "..oPPPPPPPPPKo..",
+    "..oPPWhPhhPPKo..",
+    "..oPPhhhhhPPKo..",
+    "..oPPPhhhPPPKo..",
+    "..oPPPPhPPPPKo..",
+    "..oKKKKKKKKKKo..",
+    "..oooooooooooo.."
+   ]
+  }
+ ]
+}

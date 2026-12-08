@@ -30,19 +30,20 @@
           aria-controls="jiku-launcher-menu"
           @click="toggleMenu"
         >
+          <!-- Original pixel cat peeking over the button's lower edge (art/launcher-cat). -->
           <img
-            :src="sakuraSrc"
+            :src="catSrc"
             alt=""
-            width="20"
-            height="20"
-            class="launcher-sakura h-5 w-5 shrink-0"
+            width="24"
+            height="24"
+            class="launcher-cat shrink-0"
           />
           <span class="font-bold">{{ labels.launcher }}</span>
         </button>
 
         <!--
-          Start menu (Windows 95 pattern): vertical banner, then cascading
-          Programs and Settings menus. Under 640px the cascades open inline.
+          Start menu (Windows 95 pattern): vertical banner, the apps with their
+          desktop shortcut icons, an etched separator, then Display Properties.
         -->
         <div
           v-show="menuOpen"
@@ -57,43 +58,20 @@
           </div>
 
           <ul role="menu" class="min-w-[13rem] max-w-[calc(100vw-3rem)] py-0.5" :aria-label="labels.menuLabel">
-            <li
-              v-for="group in menuGroups"
-              :key="group.key"
-              role="none"
-              class="launcher-group"
-              @pointerenter="hoverGroup(group.key)"
-            >
-              <button
-                type="button"
-                role="menuitem"
-                class="launcher-item w-full"
-                :class="{ 'is-open': openGroup === group.key }"
-                aria-haspopup="menu"
-                :aria-expanded="openGroup === group.key"
-                :data-group="group.key"
-                @click="toggleGroup(group.key)"
-              >
-                <Icon :icon="group.icon" class="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span class="flex-1 text-left">{{ group.label }}</span>
-                <svg class="launcher-arrow" width="4" height="7" viewBox="0 0 4 7" aria-hidden="true">
-                  <path d="M0 0h1v7H0z M1 1h1v5H1z M2 2h1v3H2z M3 3h1v1H3z" fill="currentColor" />
-                </svg>
+            <li v-for="item in menuApps" :key="item.key" role="none">
+              <button type="button" role="menuitem" class="launcher-item w-full" @click="launch(item.key)">
+                <img :src="item.image" width="32" height="32" alt="" class="launcher-icon" />
+                <span>{{ item.label }}</span>
               </button>
+            </li>
 
-              <ul
-                v-show="openGroup === group.key"
-                role="menu"
-                :aria-label="group.label"
-                class="launcher-submenu bevel-raised p-[3px]"
-              >
-                <li v-for="item in group.items" :key="item.key" role="none">
-                  <button type="button" role="menuitem" class="launcher-item w-full" @click="item.run">
-                    <Icon :icon="item.icon" class="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span>{{ item.label }}</span>
-                  </button>
-                </li>
-              </ul>
+            <li role="separator" class="launcher-separator"></li>
+
+            <li role="none">
+              <button type="button" role="menuitem" class="launcher-item w-full" @click="openDisplay">
+                <img :src="shortcutIcon('display')" width="32" height="32" alt="" class="launcher-icon" />
+                <span>{{ desk.displayMenu }}</span>
+              </button>
             </li>
           </ul>
         </div>
@@ -187,7 +165,10 @@ const { running, activeId, open, focus, minimize } = useWindowManager();
 const { viewport } = useCompanions();
 const { openDisplayProperties } = useTheme();
 
-const sakuraSrc = `${import.meta.env.BASE_URL}sakura.svg`;
+const catSrc = `${import.meta.env.BASE_URL}launcher-cat.png`;
+
+// Same Windows 95/98 icons as the desktop shortcuts (public/win95-icons).
+const shortcutIcon = (name) => `${import.meta.env.BASE_URL}win95-icons/${name}.png`;
 
 // Window titles, as the windows show them.
 function appTitle(id) {
@@ -201,37 +182,22 @@ function appTitle(id) {
 
 // ---------- Start menu ----------
 
-const menuGroups = computed(() => [
-  {
-    key: "programs",
-    label: labels.value.programs,
-    icon: "pixelarticons:folder",
-    items: ["home", "projects", "hobbies", "chatroom"].map((id) => ({
-      key: id,
-      label: appTitle(id),
-      icon: APPS[id].icon,
-      run: () => launch(id)
-    }))
-  },
-  {
-    key: "settings",
-    label: labels.value.settings,
-    icon: "pixelarticons:sliders",
-    items: [{ key: "display", label: desk.value.displayMenu, icon: "pixelarticons:monitor", run: openDisplay }]
-  }
-]);
+const menuApps = computed(() =>
+  [
+    ["home", "my-computer"],
+    ["projects", "folder"],
+    ["hobbies", "joystick"],
+    ["chatroom", "netmeeting-chat"]
+  ].map(([id, image]) => ({ key: id, label: appTitle(id), image: shortcutIcon(image) }))
+);
 
 const menuOpen = ref(false);
-const openGroup = ref(null);
 const launcherRoot = ref(null);
 const launcherButton = ref(null);
 const menuRef = ref(null);
 
-// Visible menu items, in order (the open cascade's items follow their parent).
 function menuItems() {
-  return menuRef.value
-    ? Array.from(menuRef.value.querySelectorAll('[role="menuitem"]')).filter((el) => el.offsetParent)
-    : [];
+  return menuRef.value ? Array.from(menuRef.value.querySelectorAll('[role="menuitem"]')) : [];
 }
 
 function launch(id) {
@@ -244,22 +210,8 @@ function openDisplay() {
   openDisplayProperties();
 }
 
-// Pointer: hovering a group opens its cascade (desktop widths), as in Win95.
-function hoverGroup(key) {
-  if (viewport.width >= 640) openGroup.value = key;
-}
-
-async function toggleGroup(key, focusFirst = false) {
-  openGroup.value = openGroup.value === key ? null : key;
-  if (openGroup.value && focusFirst) {
-    await nextTick();
-    menuRef.value.querySelector(`[data-group="${key}"] + ul [role="menuitem"]`)?.focus();
-  }
-}
-
 async function openMenu() {
   menuOpen.value = true;
-  openGroup.value = null;
   await nextTick();
   menuItems()[0]?.focus();
 }
@@ -267,7 +219,6 @@ async function openMenu() {
 function closeMenu(returnFocus = true) {
   if (!menuOpen.value) return;
   menuOpen.value = false;
-  openGroup.value = null;
   if (returnFocus) launcherButton.value?.focus();
 }
 
@@ -276,36 +227,20 @@ function toggleMenu() {
   else openMenu();
 }
 
-// Up/Down move, Home/End jump, Right opens a cascade, Left closes it, Esc closes.
+// Up/Down move (wrapping), Home/End jump; Esc closes (document handler).
 function onMenuKeydown(event) {
   const items = menuItems();
-  const current = document.activeElement;
-  const index = items.indexOf(current);
-  const group = current?.dataset.group;
-  const parent = current?.closest(".launcher-submenu")?.previousElementSibling;
+  const index = items.indexOf(document.activeElement);
+  const next = {
+    ArrowDown: (index + 1) % items.length,
+    ArrowUp: (index - 1 + items.length) % items.length,
+    Home: 0,
+    End: items.length - 1
+  }[event.key];
 
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    items[(index + 1) % items.length]?.focus();
-  } else if (event.key === "ArrowUp") {
-    event.preventDefault();
-    items[(index - 1 + items.length) % items.length]?.focus();
-  } else if (event.key === "Home") {
-    event.preventDefault();
-    items[0]?.focus();
-  } else if (event.key === "End") {
-    event.preventDefault();
-    items[items.length - 1]?.focus();
-  } else if (event.key === "ArrowRight" && group) {
-    event.preventDefault();
-    if (openGroup.value !== group) toggleGroup(group, true);
-    else menuRef.value.querySelector(`[data-group="${group}"] + ul [role="menuitem"]`)?.focus();
-  } else if ((event.key === "ArrowLeft" || event.key === "Escape") && parent) {
-    event.preventDefault();
-    event.stopPropagation();
-    openGroup.value = null;
-    parent.focus();
-  }
+  if (next === undefined) return;
+  event.preventDefault();
+  items[next]?.focus();
 }
 
 // ---------- Taskbar buttons ----------
@@ -401,8 +336,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 1rem 0.25rem 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.25rem 0.25rem 0.5rem;
   color: var(--win-ink);
   font-family: var(--win-font-pixel);
   font-size: 0.9375rem;
@@ -416,41 +351,7 @@ onUnmounted(() => {
   border-bottom: 1px solid var(--win-light);
 }
 
-/* Cascading menus open to the right of their item (640px and up). */
-.launcher-group {
-  position: relative;
-}
-
-.launcher-submenu {
-  position: absolute;
-  top: -3px;
-  left: 100%;
-  z-index: 1;
-  min-width: 13rem;
-}
-
-.launcher-arrow {
-  flex: none;
-  margin-left: 1rem;
-  shape-rendering: crispEdges;
-}
-
-/* Pocket PC (under 640px): cascades open inline under their item. */
-@media (max-width: 639px) {
-  .launcher-submenu {
-    position: static;
-    min-width: 0;
-    padding: 0 0 0 1.25rem;
-    box-shadow: none;
-  }
-
-  .launcher-arrow {
-    transform: rotate(90deg);
-  }
-}
-
 /* Classic menu highlight: the theme's selection fill, white text (6.39:1 or more). */
-.launcher-item.is-open,
 .launcher-item:hover,
 .launcher-item:focus-visible {
   background-color: var(--win-select);
@@ -458,23 +359,19 @@ onUnmounted(() => {
   outline: none;
 }
 
-.launcher-sakura {
-  animation: sakuraSway 5s ease-in-out infinite alternate;
+.launcher-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 
-@keyframes sakuraSway {
-  from {
-    transform: rotate(-10deg);
-  }
-
-  to {
-    transform: rotate(10deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .launcher-sakura {
-    animation-duration: 15s;
-  }
+/* The cat sits on the button's lower edge, as if peeking over a ledge. */
+.launcher-cat {
+  align-self: flex-end;
+  width: 24px;
+  height: 24px;
+  margin-bottom: -2px; /* paws rest just above the bottom bevel */
+  image-rendering: pixelated;
 }
 </style>

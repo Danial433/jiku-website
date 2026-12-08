@@ -158,7 +158,8 @@
 /*
   My desktop: the Home, Projects, ChatRoom and Hobbies windows and the welcome dialog
   take pastel pink chrome to match the wallpaper. Scoped to those roots, so the
-  taskbar, the other apps and the other themes keep the shared mint tokens.
+  taskbar (except its open Start menu), the other apps and the other themes
+  keep the shared mint tokens.
   Light accents from the pink folder icon (#ffdddf / #ffb7de), deep rose from
   the active title bar. Measured: plum on face 12.87:1, muted on face 7.41:1,
   plum on face-shade 11.12:1, plum on inactive title 9.28:1, white on select 7.12:1.
@@ -167,7 +168,8 @@
 [data-theme="lucky-star"] [data-app-window="projects"],
 [data-theme="lucky-star"] [data-app-window="chatroom"],
 [data-theme="lucky-star"] [data-app-window="hobbies"],
-[data-theme="lucky-star"] .entrance {
+[data-theme="lucky-star"] .entrance,
+[data-theme="lucky-star"] #jiku-launcher-menu {
   --win-ink: #3d1838; /* plum text */
   --win-muted: #6b3a62;
   --win-face: #ffe6f1; /* blush button face */
