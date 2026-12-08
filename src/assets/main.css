@@ -191,32 +191,27 @@
 }
 
 /*
-  Lucky Star blush for the older mint surfaces: the ChatRoom notice and the
-  ChatRoom content. They use fixed mint Tailwind hexes, so each
-  root carries .mint-skin and the hexes are remapped here, under Lucky Star only.
+  Lucky Star blush for the older mint surface: the ChatRoom live chat panel
+  (hidden while LIVE_CHAT_ENABLED is false). It uses fixed mint Tailwind hexes,
+  so its root carries .mint-skin and the hexes are remapped here, under Lucky Star only.
   Mint -> blush: #f4fff9 -> #fff4f9, #d7f5e6 -> #ffe6f1, #7ed9ad -> #f2b3cf
   (fills) / #c27a9f (borders), #3f9f73 -> #a3264f, #1f3329 -> #3d1838.
   Measured: plum on #f2b3cf 8.75:1, plum on #fff4f9 14.11:1.
 */
 [data-theme="lucky-star"] .mint-skin { color: #3d1838; }
-[data-theme="lucky-star"] .mint-skin.bg-\[\#1f3329\]\/40 { background-color: rgb(61 24 56 / 0.4); }
 [data-theme="lucky-star"] .mint-skin .text-\[\#1f3329\] { color: #3d1838; }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#f4fff9\] { background-color: #fff4f9; }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#f4fff9\]\/80 { background-color: rgb(255 244 249 / 0.8); }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\] { background-color: #ffe6f1; }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\]\/50 { background-color: rgb(255 230 241 / 0.5); }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#d7f5e6\]\/70 { background-color: rgb(255 230 241 / 0.7); }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\] { background-color: #f2b3cf; }
-[data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/20 { background-color: rgb(242 179 207 / 0.2); }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/25 { background-color: rgb(242 179 207 / 0.25); }
 [data-theme="lucky-star"] .mint-skin .bg-\[\#7ed9ad\]\/30 { background-color: rgb(242 179 207 / 0.3); }
 [data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#d7f5e6\]:hover { background-color: #ffe6f1; }
-[data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#d7f5e6\]\/70:hover { background-color: rgb(255 230 241 / 0.7); }
 [data-theme="lucky-star"] .mint-skin .hover\:bg-\[\#7ed9ad\]\/30:hover { background-color: rgb(242 179 207 / 0.3); }
 [data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/30 { border-color: rgb(194 122 159 / 0.3); }
 [data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/40 { border-color: rgb(194 122 159 / 0.4); }
 [data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/50 { border-color: rgb(194 122 159 / 0.5); }
-[data-theme="lucky-star"] .mint-skin .border-\[\#7ed9ad\]\/60 { border-color: rgb(194 122 159 / 0.6); }
 [data-theme="lucky-star"] .mint-skin .focus\:border-\[\#3f9f73\]:focus { border-color: #a3264f; }
 [data-theme="lucky-star"] .mint-skin .jiku-card {
   background: rgb(255 244 249 / 0.78);

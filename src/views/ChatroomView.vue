@@ -1,42 +1,51 @@
 <template>
-  <!-- Teleported so the notice covers the whole desktop, not just the ChatRoom window. -->
-  <Teleport to="body">
-  <div
+  <!--
+    Under-construction notice as a compact Win95 dialog (same pattern as the
+    Jiku OS welcome). Native <dialog> + showModal(): top layer, focus trap and
+    inert desktop come from the browser. Esc or the button dismisses it.
+  -->
+  <dialog
     v-if="showNotice"
-    class="mint-skin fixed inset-0 z-[999] flex items-center justify-center px-4 bg-[#1f3329]/40 backdrop-blur-sm"
+    ref="noticeRef"
+    class="chat-notice win-window"
+    aria-labelledby="chat-notice-title"
+    aria-describedby="chat-notice-message"
+    @close="showNotice = false"
   >
-    <div
-      class="max-w-md w-full rounded-3xl border border-[#7ed9ad]/60 bg-[#f4fff9] text-[#1f3329] shadow-2xl overflow-hidden"
-    >
-      <div class="p-5 border-b border-[#7ed9ad]/40 bg-[#d7f5e6]/70">
-        <p class="text-xs uppercase tracking-[0.3em] opacity-60">notice</p>
-        <h2 class="text-2xl font-bold mt-1">
-          This page is actively under construction
-        </h2>
-      </div>
+    <div class="win-titlebar">
+      <span>Notice</span>
+    </div>
 
-      <div class="p-5">
-        <p class="opacity-80 leading-relaxed">
-          I'm experimenting with AI here, because I'm so lonely, I made a small character chat space.
-        </p>
+    <div class="chat-notice__body">
+      <div class="chat-notice__message">
+        <img
+          :src="shortcutIcon"
+          width="32"
+          height="32"
+          alt=""
+          class="chat-notice__icon"
+        />
 
-        <p class="text-sm opacity-60 mt-3">
-          Some things may change, break, or behave strangely while I test new ideas.
-        </p>
-
-        <div class="flex justify-end mt-5">
-          <button
-            @click="closeNotice"
-            type="button"
-            class="px-4 py-2 rounded-xl bg-[#7ed9ad] text-[#1f3329] font-bold hover:scale-105 duration-200"
-          >
-            Enter ChatRoom
-          </button>
+        <div class="min-w-0">
+          <h2 id="chat-notice-title" class="chat-notice__title">
+            This page is actively under construction
+          </h2>
+          <p id="chat-notice-message" class="chat-notice__text">
+            I'm experimenting with AI here, because I'm so lonely, I made a small character chat space.
+          </p>
+          <p class="chat-notice__note">
+            Some things may change, break, or behave strangely while I test new ideas.
+          </p>
         </div>
       </div>
+
+      <div class="chat-notice__actions">
+        <button type="button" class="win-btn chat-notice__default" autofocus @click="closeNotice">
+          Enter ChatRoom
+        </button>
+      </div>
     </div>
-  </div>
-  </Teleport>
+  </dialog>
 
   <!--
     ChatRoom.exe content (Jiku OS), composed like a visual-novel scene in three
@@ -200,6 +209,9 @@ const LIVE_CHAT_ENABLED = false;
 const selectedCharacterId = ref(localStorage.getItem("jiku-character") || "shizuku");
 const characterMenuOpen = ref(false);
 const showNotice = ref(true);
+const noticeRef = ref(null);
+// Same icon as the ChatRoom.exe desktop shortcut.
+const shortcutIcon = `${import.meta.env.BASE_URL}win95-icons/netmeeting-chat.png`;
 const { identity } = useIdentity();
 
 const chatInput = ref("");
@@ -225,6 +237,7 @@ watch(selectedCharacterId, () => {
 });
 
 onMounted(() => {
+  noticeRef.value?.showModal();
   if (LIVE_CHAT_ENABLED) startCharacterConversation();
 });
 
@@ -245,6 +258,7 @@ function toggleCharacterMenu() {
 }
 
 function closeNotice() {
+  noticeRef.value?.close();
   showNotice.value = false;
 }
 
@@ -382,6 +396,90 @@ async function sendMessage() {
 }
 </script>
 <style scoped>
+/* ---------- Under-construction notice (Win95 dialog) ---------- */
+
+.chat-notice {
+  width: min(26rem, calc(100vw - 1.5rem));
+  max-width: none;
+  margin: auto;
+  border: 0;
+  overflow: visible;
+  color: var(--win-ink);
+  /* Hard pixel shadow, no blur, as Win95 windows cast. */
+  filter: drop-shadow(2px 2px 0 var(--win-dark));
+}
+
+/* Light tint only: the desktop stays recognisable behind the dialog. */
+.chat-notice::backdrop {
+  background: rgb(42 15 36 / 0.18);
+}
+
+.chat-notice__body {
+  padding: 1rem 0.875rem 0.875rem;
+}
+
+.chat-notice__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.chat-notice__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.chat-notice__title {
+  font-family: var(--win-font-pixel);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.chat-notice__text {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.chat-notice__note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--win-muted);
+}
+
+.chat-notice__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+/* Default button: the extra 1px ink outline of a classic dialog's OK button. */
+.chat-notice__default {
+  min-width: 6.5rem;
+  box-shadow:
+    0 0 0 1px var(--win-dark),
+    inset -1px -1px 0 var(--win-dark),
+    inset 1px 1px 0 var(--win-light),
+    inset -2px -2px 0 var(--win-shadow),
+    inset 2px 2px 0 var(--win-light-2);
+}
+
+.chat-notice__default:focus {
+  outline: 1px dotted var(--win-ink);
+  outline-offset: -5px;
+}
+
+@media (pointer: coarse) {
+  .chat-notice__default {
+    min-height: 2.75rem;
+  }
+}
+
 /* ---------- Visual-novel scene ---------- */
 
 /* Fills the window body; scrolls only when the window is very short. */
