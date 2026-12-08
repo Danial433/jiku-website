@@ -30,6 +30,7 @@ import { text } from "@/translations/portfolioText";
 const ProjectsView = defineAsyncComponent(() => import("@/views/ProjectsView.vue"));
 const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
 const MyComputerView = defineAsyncComponent(() => import("@/views/MyComputerView.vue"));
+const CastView = defineAsyncComponent(() => import("@/views/CastView.vue"));
 const DeskNotesView = defineAsyncComponent(() => import("@/views/DeskNotesView.vue"));
 const DeskEditorView = defineAsyncComponent(() => import("@/views/DeskEditorView.vue"));
 const KonataFusen = defineAsyncComponent(() => import("@/components/accessories/KonataFusen.vue"));
@@ -49,6 +50,7 @@ const apps = computed(() => [
   { id: "projects", title: t.value.home.projectsTitle, component: ProjectsView },
   { id: "hobbies", title: t.value.desktop.hobbies, component: DiaryView },
   { id: "computer", title: t.value.computer.title, component: MyComputerView },
+  { id: "cast", title: t.value.cast.title, component: CastView },
   { id: "desk", title: t.value.deskNotes.title, component: DeskNotesView },
   { id: "editor", title: t.value.deskEditor.title, component: DeskEditorView },
   { id: "notes", title: t.value.computer.fusenTitle, component: KonataFusen, bare: true },

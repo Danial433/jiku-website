@@ -123,6 +123,97 @@ export const text = {
       }
     },
 
+    // Meet the Cast (CastView.vue)
+    cast: {
+      title: "Les persos",
+      searchLabel: "Chercher un personnage",
+      searchPlaceholder: "Nom…",
+      filterLabel: "Où on les voit",
+      filterAll: "Partout",
+      filterBoth: "Animé et manga",
+      filterManga: "Manga seulement",
+      filterOther: "Autres",
+      listLabel: "Personnages",
+      noMatch: "Personne à ce nom.",
+      back: "Retour aux persos",
+      birthday: "Anniversaire",
+      school: "École",
+      class: "Classe",
+      job: "Métier",
+      links: "Famille et amis",
+      seenIn: "Où on les voit",
+      wiki: "Lire la suite sur le Lucky Star Wiki",
+      credit: "Textes adaptés du Lucky Star Wiki (CC BY-SA).",
+      groups: {
+        main: "Les quatre héroïnes",
+        school: "Lycée Ryōō",
+        family: "Familles",
+        teachers: "Profs",
+        channel: "Lucky Channel",
+        miyakawa: "Miyakawa-ke no Kūfuku",
+        others: "Animaux et autres"
+      },
+      badges: {
+        both: "Animé + manga",
+        manga: "Manga seulement",
+        anime: "Animé seulement",
+        game: "Jeu vidéo",
+        spinoff: "Spin-off"
+      },
+      media: {
+        manga: "Manga",
+        anime: "Animé",
+        game: "Jeu",
+        spinoff: "Miyakawa-ke no Kūfuku"
+      },
+      episode: "épisode {n}",
+      details: {
+        v2x: "bonus du tome 2",
+        v5b: "bonus du tome 5",
+        ryoo: "Ryōō Gakuen Ōtōsai (PS2)"
+      },
+      schools: {
+        ryoo: "Lycée Ryōō",
+        sakuraen: "École primaire Sakura-en"
+      },
+      relations: {
+        father: "père",
+        mother: "mère",
+        husband: "mari",
+        wife: "épouse",
+        daughter: "fille",
+        olderSister: "grande sœur",
+        youngerSister: "petite sœur",
+        olderBrother: "grand frère",
+        olderTwin: "jumelle aînée",
+        youngerTwin: "jumelle cadette",
+        cousin: "cousine",
+        aunt: "tante",
+        uncle: "oncle",
+        niece: "nièce",
+        brotherInLaw: "beau-frère",
+        sisterInLaw: "belle-sœur",
+        bestFriend: "meilleure amie",
+        friend: "amie",
+        childhoodFriend: "amie d’enfance",
+        childhoodFriendM: "ami d’enfance",
+        classmate: "même classe",
+        rival: "rivale",
+        coworker: "collègue",
+        assistant: "assistant",
+        boss: "patronne",
+        student: "élève",
+        teacherM: "instituteur",
+        clubSenior: "senpai du club",
+        clubJunior: "kōhai du club",
+        customer: "cliente fidèle",
+        owner: "maîtresse",
+        victim: "victime préférée",
+        dog: "chienne",
+        goldfish: "poisson rouge"
+      }
+    },
+
     // Desk Notes (DeskNotesView.vue)
     deskNotes: {
       title: "Notes de bureau",
@@ -554,6 +645,97 @@ export const text = {
           name: "Classic Teal",
           description: "The old-PC teal desktop, with navy title bars."
         }
+      }
+    },
+
+    // Meet the Cast (CastView.vue)
+    cast: {
+      title: "Meet the Cast",
+      searchLabel: "Search the cast",
+      searchPlaceholder: "Name…",
+      filterLabel: "Where they appear",
+      filterAll: "Everywhere",
+      filterBoth: "Anime and manga",
+      filterManga: "Manga only",
+      filterOther: "Others",
+      listLabel: "Characters",
+      noMatch: "No one by that name.",
+      back: "Back to the cast",
+      birthday: "Birthday",
+      school: "School",
+      class: "Class",
+      job: "Job",
+      links: "Family and friends",
+      seenIn: "Where they appear",
+      wiki: "Read more on the Lucky Star Wiki",
+      credit: "Text adapted from the Lucky Star Wiki (CC BY-SA).",
+      groups: {
+        main: "The main four",
+        school: "Ryōō High",
+        family: "Families",
+        teachers: "Teachers",
+        channel: "Lucky Channel",
+        miyakawa: "Miyakawa-ke no Kūfuku",
+        others: "Pets and others"
+      },
+      badges: {
+        both: "Anime + manga",
+        manga: "Manga only",
+        anime: "Anime only",
+        game: "Video game",
+        spinoff: "Spin-off"
+      },
+      media: {
+        manga: "Manga",
+        anime: "Anime",
+        game: "Game",
+        spinoff: "Miyakawa-ke no Kūfuku"
+      },
+      episode: "episode {n}",
+      details: {
+        v2x: "volume 2 extras",
+        v5b: "volume 5 bonus strip",
+        ryoo: "Ryōō Gakuen Ōtōsai (PS2)"
+      },
+      schools: {
+        ryoo: "Ryōō High School",
+        sakuraen: "Sakura-en Elementary School"
+      },
+      relations: {
+        father: "father",
+        mother: "mother",
+        husband: "husband",
+        wife: "wife",
+        daughter: "daughter",
+        olderSister: "older sister",
+        youngerSister: "younger sister",
+        olderBrother: "older brother",
+        olderTwin: "older twin",
+        youngerTwin: "younger twin",
+        cousin: "cousin",
+        aunt: "aunt",
+        uncle: "uncle",
+        niece: "niece",
+        brotherInLaw: "brother-in-law",
+        sisterInLaw: "sister-in-law",
+        bestFriend: "best friend",
+        friend: "friend",
+        childhoodFriend: "childhood friend",
+        childhoodFriendM: "childhood friend",
+        classmate: "classmate",
+        rival: "rival",
+        coworker: "coworker",
+        assistant: "assistant",
+        boss: "boss",
+        student: "student",
+        teacherM: "homeroom teacher",
+        clubSenior: "club senior",
+        clubJunior: "club junior",
+        customer: "best customer",
+        owner: "owner",
+        victim: "favourite target",
+        dog: "dog",
+        goldfish: "goldfish"
       }
     },
 

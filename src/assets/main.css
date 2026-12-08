@@ -167,6 +167,7 @@
 [data-theme="lucky-star"] [data-app-window="projects"],
 [data-theme="lucky-star"] [data-app-window="hobbies"],
 [data-theme="lucky-star"] [data-app-window="computer"],
+[data-theme="lucky-star"] [data-app-window="cast"],
 [data-theme="lucky-star"] [data-app-window="desk"],
 [data-theme="lucky-star"] [data-app-window="editor"],
 [data-theme="lucky-star"] [data-app-window="notes"],
@@ -189,6 +190,7 @@
 [data-theme="lucky-star"] [data-app-window="projects"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="hobbies"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="computer"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="cast"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="desk"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="editor"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="notes"] .app-window__body {

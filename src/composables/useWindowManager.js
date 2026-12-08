@@ -6,7 +6,7 @@ import { fusenAssets, playerAssets, typingAssets } from "@/data/luckyStarBox";
 | Jiku OS window manager (one window per app)
 |--------------------------------------------------------------------------
 |
-| Each app (Home, Projects, Hobbies.exe, Desk Notes, My Computer and the
+| Each app (Home, Projects, Hobbies.exe, Meet the Cast, Desk Notes, My Computer and the
 | Lucky Star BOX accessories) is ONE floating window,
 | as in a Windows 95 program. The site starts on an empty desktop; apps open
 | from a desktop icon (double-click), the Start menu, the taskbar or a direct
@@ -27,6 +27,8 @@ export const APPS = {
   computer: { route: "/", icon: "pixelarticons:computer", size: [640, 440] },
   // Desk Notes (Bulletin.exe): the owner's short notes (DeskNotesView.vue).
   desk: { route: "/", icon: "pixelarticons:note", image: `${import.meta.env.BASE_URL}jiku-icons/desk-notes.svg`, size: [720, 460] },
+  // Meet the Cast: the Lucky Star character viewer (CastView.vue).
+  cast: { route: "/", icon: "pixelarticons:users", image: `${import.meta.env.BASE_URL}jiku-icons/cast.svg`, size: [860, 620] },
   // Desk Editor (Start → Admin Login): owner only, DeskEditorView.vue.
   editor: { route: "/", icon: "pixelarticons:edit", size: [860, 620] },
   // Konata Sticky Notes: a borderless 300x100 note (KonataFusen.vue) with the

@@ -98,6 +98,12 @@ const shortcuts = computed(() => [
     launch: () => openApp("hobbies", viewport)
   },
   {
+    key: "cast",
+    label: text[currentLanguage.value].cast.title,
+    image: `${import.meta.env.BASE_URL}jiku-icons/cast.svg`,
+    launch: () => openApp("cast", viewport)
+  },
+  {
     key: "projects",
     label: desk.value.projects,
     image: icon("folder"),
