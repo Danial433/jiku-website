@@ -4,13 +4,6 @@
 owner's installed Lucky Star desktop accessories (`%LOCALAPPDATA%/LuckyStarWebInspection`).
 The installed programs, startup scripts and desktop settings were not modified.
 
-**These assets are copyrighted and have not been cleared for public redistribution.**
-Confirm permission before deploying the site publicly.
-
-Excluded on purpose: every EXE, crash dumps, `ls_calender-cng_pic.jpg` (unrelated Fate/stay night
-screenshots), `dancer-0.png` (an mProjector "unregistered version" banner), and the helper SWFs
-(mProjector splash, Flash Player settings helper, UI chrome).
-
 Rebuild:
 
     python -I scripts/lucky-star/build_assets.py "%LOCALAPPDATA%/LuckyStarWebInspection" public/lucky-star
