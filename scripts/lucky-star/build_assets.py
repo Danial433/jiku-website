@@ -45,10 +45,8 @@ SRC = Path(sys.argv[1])
 OUT = Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 
-
-# ---------------------------------------------------------------------------
 # Colour-key helpers
-# ---------------------------------------------------------------------------
+
 
 def unmix_edges(img, transparent, ring=2):
     """Soften the edge of a keyed region without eating the artwork.
@@ -145,18 +143,16 @@ def border(w, h):
            [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
 
 
-# ---------------------------------------------------------------------------
+
 # Wallpaper
-# ---------------------------------------------------------------------------
 
 wall = Image.open(SRC / "desktop-wallpaper.jpg").convert("RGB")
 assert wall.size == (1280, 1024)
 wall.save(OUT / "wallpaper-1280.webp", quality=84, method=6)
 wall.resize((640, 512), Image.LANCZOS).save(OUT / "wallpaper-640.webp", quality=84, method=6)
 
-# ---------------------------------------------------------------------------
+
 # Clock
-# ---------------------------------------------------------------------------
 
 MAGENTA = (207, 0, 205)
 face = Image.open(SRC / "konataclock-konataclock.bmp").convert("RGBA")
@@ -187,9 +183,9 @@ white = Image.new("RGBA", glyphs.size, (255, 255, 255, 0))
 white.putalpha(glyphs)
 white.save(OUT / "clock-digits.png", optimize=True)
 
-# ---------------------------------------------------------------------------
+
 # Calendar
-# ---------------------------------------------------------------------------
+
 
 sheet = Image.open(SRC / "ls_calender-clockbase.jpg").convert("RGB")
 near_white = lambda c: min(c) >= 222
@@ -233,9 +229,8 @@ for y in range(days.height):
             dpx[x, y] = (255, 255, 255, round(255 * (r - 201) / 54))
 days.save(OUT / "calendar-days.png", optimize=True)
 
-# ---------------------------------------------------------------------------
+
 # Dancer: decode DefineBitsJPEG3 frames from the main SWF
-# ---------------------------------------------------------------------------
 
 raw = (SRC / "kona_dancer.swf").read_bytes()
 assert raw[:3] == b"CWS"
