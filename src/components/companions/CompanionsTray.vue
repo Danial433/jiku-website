@@ -108,6 +108,7 @@ function close(returnFocus = true) {
 }
 
 function reset() {
+  if (!window.confirm(labels.value.resetConfirm)) return;
   resetLayout();
   arrangeIcons();
   close();

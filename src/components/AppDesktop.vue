@@ -31,6 +31,7 @@ const ProjectsView = defineAsyncComponent(() => import("@/views/ProjectsView.vue
 const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
 const ChatroomView = defineAsyncComponent(() => import("@/views/ChatroomView.vue"));
 const MyComputerView = defineAsyncComponent(() => import("@/views/MyComputerView.vue"));
+const DeskNotesView = defineAsyncComponent(() => import("@/views/DeskNotesView.vue"));
 const KonataFusen = defineAsyncComponent(() => import("@/components/accessories/KonataFusen.vue"));
 const KonataPlayer = defineAsyncComponent(() => import("@/components/accessories/KonataPlayer.vue"));
 const LuckyTyping = defineAsyncComponent(() => import("@/components/accessories/LuckyTyping.vue"));
@@ -49,6 +50,7 @@ const apps = computed(() => [
   { id: "hobbies", title: t.value.desktop.hobbies, component: DiaryView },
   { id: "chatroom", title: t.value.desktop.chatroom, component: ChatroomView },
   { id: "computer", title: t.value.computer.title, component: MyComputerView },
+  { id: "desk", title: t.value.deskNotes.title, component: DeskNotesView },
   { id: "notes", title: t.value.computer.fusenTitle, component: KonataFusen, bare: true },
   { id: "player", title: t.value.computer.playerTitle, component: KonataPlayer, bare: true },
   { id: "typing1", title: t.value.computer.typingTitle, component: LuckyTyping, bare: true, props: { id: "typing1" } },

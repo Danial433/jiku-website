@@ -26,6 +26,8 @@ export const APPS = {
   chatroom: { route: "/chatroom", icon: "pixelarticons:message", size: [820, 660] },
   // My Computer and the Lucky Star BOX accessories (no address of their own).
   computer: { route: "/", icon: "pixelarticons:computer", size: [640, 440] },
+  // Desk Notes (Bulletin.exe): the owner's short notes (DeskNotesView.vue).
+  desk: { route: "/", icon: "pixelarticons:note", image: `${import.meta.env.BASE_URL}jiku-icons/desk-notes.svg`, size: [720, 460] },
   // Konata Sticky Notes: a borderless 300x100 note (KonataFusen.vue) with the
   // original program icon (see src/data/luckyStarBox.js).
   notes: { route: "/", icon: "pixelarticons:sticky-note-text", image: fusenAssets.icon, size: [300, 100] },

@@ -173,6 +173,7 @@ import CompanionsTray from "@/components/companions/CompanionsTray.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
 import { useTheme } from "@/composables/useTheme";
+import { DESK_NOTES_ENABLED } from "@/composables/useDeskNotes";
 
 const { currentLanguage, toggleLanguage } = useLanguage();
 const t = computed(() => text[currentLanguage.value]);
@@ -200,6 +201,7 @@ function appTitle(id) {
     hobbies: desk.value.hobbies,
     chatroom: desk.value.chatroom,
     computer: t.value.computer.title,
+    desk: t.value.deskNotes.title,
     notes: t.value.computer.fusenTitle,
     player: t.value.computer.playerTitle,
     typing1: t.value.computer.typingTitle,
@@ -215,7 +217,8 @@ const menuApps = computed(() =>
     ["home", jikuIcon("text-file")],
     ["projects", shortcutIcon("folder")],
     ["hobbies", shortcutIcon("games")],
-    ["chatroom", shortcutIcon("chat")]
+    ["chatroom", shortcutIcon("chat")],
+    ...(DESK_NOTES_ENABLED ? [["desk", jikuIcon("desk-notes")]] : [])
   ].map(([id, image]) => ({ key: id, label: appTitle(id), image }))
 );
 

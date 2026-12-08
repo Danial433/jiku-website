@@ -120,8 +120,7 @@
   Measured WCAG ratios are in DESIGN.md > Themes.
   These also work on any element with data-theme (the Display Properties preview).
 */
-:root,
-[data-theme="sakura-mint"] {
+:root {
   --win-desktop: #d8f5e6;
   --win-wallpaper: radial-gradient(rgba(31, 51, 41, 0.07) 1px, transparent 1px) 0 0 / 4px 4px;
   --win-desktop-ink: #1f3329; /* 11.59:1 */
@@ -169,6 +168,7 @@
 [data-theme="lucky-star"] [data-app-window="chatroom"],
 [data-theme="lucky-star"] [data-app-window="hobbies"],
 [data-theme="lucky-star"] [data-app-window="computer"],
+[data-theme="lucky-star"] [data-app-window="desk"],
 [data-theme="lucky-star"] [data-app-window="notes"],
 [data-theme="lucky-star"] .entrance,
 [data-theme="lucky-star"] #jiku-launcher-menu {
@@ -190,6 +190,7 @@
 [data-theme="lucky-star"] [data-app-window="chatroom"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="hobbies"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="computer"] .app-window__body,
+[data-theme="lucky-star"] [data-app-window="desk"] .app-window__body,
 [data-theme="lucky-star"] [data-app-window="notes"] .app-window__body {
   color: var(--win-ink);
 }
@@ -239,29 +240,6 @@
   --win-desktop-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
   --win-title: linear-gradient(90deg, #000080, #000080); /* white: 16.01:1 */
   --win-select: #000080; /* white: 16.01:1 */
-}
-
-[data-theme="twilight-shrine"] {
-  --win-desktop: #1c2340;
-  --win-wallpaper:
-    radial-gradient(rgba(255, 214, 224, 0.55) 1px, transparent 1.5px) 0 0 / 46px 46px,
-    radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1.5px) 23px 17px / 46px 46px,
-    linear-gradient(180deg, #1c2340 0%, #2d2a4f 55%, #4a2f55 100%);
-  --win-desktop-ink: #fdf3f7; /* 14.18 to 10.57:1 across the gradient */
-  --win-desktop-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
-  --win-title: linear-gradient(90deg, #3a1d3f, #a3264f); /* white: 14.71 to 7.12:1 */
-  --win-select: #a3264f; /* white: 7.12:1 */
-}
-
-[data-theme="blossom-cream"] {
-  --win-desktop: #fbf1e6;
-  --win-wallpaper:
-    radial-gradient(#ffd6e0 2px, transparent 2.5px) 0 0 / 24px 24px,
-    radial-gradient(#ffd6e0 2px, transparent 2.5px) 12px 12px / 24px 24px;
-  --win-desktop-ink: #1f3329; /* 12.04:1 on cream, 10.20:1 on the petals */
-  --win-desktop-shadow: none;
-  --win-title: linear-gradient(90deg, #7a1c3c, #a3264f); /* white: 10.20 to 7.12:1 */
-  --win-select: #a3264f; /* white: 7.12:1 */
 }
 
 @layer base {

@@ -17,10 +17,7 @@ import { ref } from "vue";
 
 export const THEMES = [
   { id: "lucky-star", themeColor: "#c87fb4" },
-  { id: "sakura-mint", themeColor: "#d8f5e6" },
-  { id: "classic-teal", themeColor: "#008080" },
-  { id: "twilight-shrine", themeColor: "#1c2340" },
-  { id: "blossom-cream", themeColor: "#fbf1e6" }
+  { id: "classic-teal", themeColor: "#008080" }
 ];
 
 const STORAGE_KEY = "jiku-theme";

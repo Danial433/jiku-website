@@ -1,4 +1,4 @@
-import { computed, reactive, ref, watch } from "vue";
+import { computed, reactive, watch } from "vue";
 
 /*
 |--------------------------------------------------------------------------
@@ -13,8 +13,7 @@ import { computed, reactive, ref, watch } from "vue";
 |             intent; what is rendered is clamped to the current viewport,
 |             so a companion is never lost after the window shrinks and
 |             comes back to its spot when the window grows again.
-|   paused  : dancer only. null means "not chosen yet": follow the
-|             prefers-reduced-motion setting.
+|   paused  : dancer only. null means "not chosen yet": it dances.
 |   skin    : calendar picture (1-6)
 |
 | onTop: companions normally sit under the windows (like icons on a real
@@ -70,9 +69,8 @@ watch(
   { deep: true }
 );
 
-// Viewport size and reduced-motion preference, shared by every companion.
+// Viewport size, shared by every companion.
 const viewport = reactive({ width: 1280, height: 800 });
-const prefersReducedMotion = ref(false);
 
 if (typeof window !== "undefined") {
   const update = () => {
@@ -81,14 +79,6 @@ if (typeof window !== "undefined") {
   };
   update();
   window.addEventListener("resize", update, { passive: true });
-
-  const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  if (media) {
-    prefersReducedMotion.value = media.matches;
-    media.addEventListener?.("change", (event) => {
-      prefersReducedMotion.value = event.matches;
-    });
-  }
 }
 
 // Floating layer only where the screen has room for a desktop; below this
@@ -143,9 +133,7 @@ export function useCompanions() {
     state[id].visible = visible;
   }
 
-  const dancerPaused = computed(() =>
-    state.dancer.paused === null ? prefersReducedMotion.value : state.dancer.paused
-  );
+  const dancerPaused = computed(() => state.dancer.paused === true);
 
   function setDancerPaused(paused) {
     state.dancer.paused = paused;
@@ -155,13 +143,12 @@ export function useCompanions() {
     state.calendar.skin = (state.calendar.skin % 6) + 1;
   }
 
-  // Reset layout: every companion back to its default spot and visible again.
+  // Reset desktop: every companion back to its default spot, visible again,
+  // with its default settings (dancer pause, calendar picture).
   function resetLayout() {
     const fresh = defaults();
     for (const id of Object.keys(COMPANIONS)) {
-      state[id].x = null;
-      state[id].y = null;
-      state[id].visible = true;
+      Object.assign(state[id], fresh[id]);
     }
     state.onTop = fresh.onTop;
   }
@@ -176,7 +163,6 @@ export function useCompanions() {
     dancerPaused,
     setDancerPaused,
     nextCalendarSkin,
-    resetLayout,
-    prefersReducedMotion
+    resetLayout
   };
 }

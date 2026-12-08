@@ -38,7 +38,8 @@ export const text = {
       showDancer: "Danseuse",
       keepOnTop: "Toujours au premier plan",
       changePicture: "Changer l’image du calendrier",
-      resetLayout: "Réinitialiser la disposition"
+      resetLayout: "Réinitialiser le bureau",
+      resetConfirm: "Remettre le bureau par défaut ? Les widgets, leurs positions et leurs réglages seront réinitialisés."
     },
 
     explorer: {
@@ -116,23 +117,27 @@ export const text = {
           name: "Lucky Star à carreaux",
           description: "Des carreaux roses et des barres de titre prune, comme sur mon bureau."
         },
-        "sakura-mint": {
-          name: "Sakura Mint",
-          description: "Le bureau d’origine : menthe douce et barres de titre vert forêt."
-        },
         "classic-teal": {
           name: "Sarcelle classique",
           description: "Le fond sarcelle des vieux PC, avec des barres de titre bleu marine."
-        },
-        "twilight-shrine": {
-          name: "Sanctuaire au crépuscule",
-          description: "Un ciel du soir au-dessus du sanctuaire, parsemé de petites étoiles."
-        },
-        "blossom-cream": {
-          name: "Crème de fleurs",
-          description: "Crème chaude avec des pois de pétales roses et des barres de titre framboise."
         }
       }
+    },
+
+    // Desk Notes (DeskNotesView.vue)
+    deskNotes: {
+      title: "Notes de bureau",
+      tabsLabel: "Notes de bureau",
+      tabLatest: "Dernière note",
+      tabPast: "Anciennes notes",
+      from: "Un mot de Danial",
+      loading: "Chargement des notes…",
+      failed: "Impossible de charger les notes.",
+      retry: "Réessayer",
+      empty: "Rien sur le bureau pour l’instant.",
+      listLabel: "Anciennes notes, de la plus récente à la plus ancienne",
+      back: "Retour à la liste",
+      openApp: "Ouvrir {app}"
     },
 
     // Jiku OS welcome dialog (EntranceOverlay.vue)
@@ -416,7 +421,8 @@ export const text = {
       showDancer: "Dancer",
       keepOnTop: "Keep on top",
       changePicture: "Change calendar picture",
-      resetLayout: "Reset layout"
+      resetLayout: "Reset desktop",
+      resetConfirm: "Put the desktop back to default? Widgets, their positions and their settings will be reset."
     },
 
     explorer: {
@@ -494,23 +500,27 @@ export const text = {
           name: "Lucky Star Plaid",
           description: "Pink plaid and plum title bars, just like on my own desktop."
         },
-        "sakura-mint": {
-          name: "Sakura Mint",
-          description: "The original desktop: soft mint with forest-green title bars."
-        },
         "classic-teal": {
           name: "Classic Teal",
           description: "The old-PC teal desktop, with navy title bars."
-        },
-        "twilight-shrine": {
-          name: "Twilight Shrine",
-          description: "An evening sky over the shrine, dotted with small stars."
-        },
-        "blossom-cream": {
-          name: "Blossom Cream",
-          description: "Warm cream with pink petal dots and raspberry title bars."
         }
       }
+    },
+
+    // Desk Notes (DeskNotesView.vue)
+    deskNotes: {
+      title: "Desk Notes",
+      tabsLabel: "Desk Notes",
+      tabLatest: "Latest note",
+      tabPast: "Past notes",
+      from: "A note from Danial",
+      loading: "Loading notes…",
+      failed: "Couldn’t load the notes.",
+      retry: "Retry",
+      empty: "Nothing on the desk yet.",
+      listLabel: "Past notes, newest first",
+      back: "Back to list",
+      openApp: "Open {app}"
     },
 
     // Jiku OS welcome dialog (EntranceOverlay.vue)
