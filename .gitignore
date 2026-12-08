@@ -38,5 +38,6 @@ coverage
 .taste-skill/
 .playwright-mcp/
 
-# Product brief: kept local, not published
+# Product brief and design reference: kept local, not published
 PRODUCT.md
+DESIGN.md
