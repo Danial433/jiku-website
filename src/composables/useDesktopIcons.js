@@ -32,7 +32,7 @@ watch(saved, (value) => {
   }
 });
 
-export const ICON_SIZE = { width: 76, height: 84 };
+export const ICON_SIZE = { width: 88, height: 84 }; // keep in sync with .desk-icon width in main.css
 
 /*
   Default spots, set by the owner by dragging the icons on a 1600x900 screen:

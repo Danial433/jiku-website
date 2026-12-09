@@ -673,7 +673,7 @@
     flex-direction: column;
     align-items: center;
     gap: 0.25rem;
-    width: 4.75rem;
+    width: 5.5rem; /* 88px: room for "Hobbies.exe" (73px) on one line; keep in sync with ICON_SIZE */
     padding: 0.25rem 0.125rem;
     color: var(--win-desktop-ink);
     text-align: center;
