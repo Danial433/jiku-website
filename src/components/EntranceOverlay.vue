@@ -2,7 +2,8 @@
   <!--
     Jiku OS welcome dialog. A native <dialog> opened with showModal(), so the
     browser handles the top layer, focus trapping and the inert desktop behind
-    it. It has no title bar controls: the only way out is the Enter button.
+    it. It has no title bar controls: the only ways out are its two buttons,
+    Enter as Guest (the default, so Enter key works) and Owner Logon….
   -->
   <dialog
     v-if="showEntrance"
@@ -35,7 +36,10 @@
           autofocus
           @click="finishEntry"
         >
-          {{ t.enter }}
+          {{ t.guest }}
+        </button>
+        <button type="button" class="win-btn" @click="ownerLogon">
+          {{ t.owner }}
         </button>
       </div>
     </div>
@@ -47,6 +51,9 @@ import { computed, onMounted, ref } from "vue";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 import PixelMug from "@/components/PixelMug.vue";
+import { useMusicPlayer } from "@/composables/useMusicPlayer";
+import { useWindowManager } from "@/composables/useWindowManager";
+import { useCompanions } from "@/composables/useCompanions";
 
 const { currentLanguage } = useLanguage();
 const t = computed(() => text[currentLanguage.value].entrance);
@@ -74,10 +81,26 @@ function onClose() {
   if (dialogRef.value?.contains(last)) last.focus();
 }
 
+const { play } = useMusicPlayer();
+const { open } = useWindowManager();
+const { viewport } = useCompanions();
+
+// Both buttons enter the same way. The click is the user gesture browsers
+// need before audio, so the music player's BGM starts here.
 function finishEntry() {
   sessionStorage.setItem("jiku-entered", "true");
   showEntrance.value = false;
+  play();
   window.dispatchEvent(new Event("jiku-entered"));
+}
+
+// Owner Logon… only opens the Desk Editor, which runs the real sign-in
+// (Cloudflare Access, verified by the Worker). This button grants nothing,
+// and it does not touch the ChatRoom persona in useIdentity.js. The editor
+// opens before "jiku-entered" so the startup popups see it and stay away.
+function ownerLogon() {
+  open("editor", viewport);
+  finishEntry();
 }
 </script>
 

@@ -221,10 +221,7 @@ const menuApps = computed(() =>
     ["cast", jikuIcon("cast")],
     ["desk", jikuIcon("desk-notes")],
     ["fact", jikuIcon("fun-fact")]
-  ]
-    .map(([id, image]) => ({ key: id, label: appTitle(id), image }))
-    // Admin Login opens the Desk Editor, which handles the real sign-in.
-    .concat({ key: "editor", label: t.value.deskEditor.menu, image: jikuIcon("text-file") })
+  ].map(([id, image]) => ({ key: id, label: appTitle(id), image }))
 );
 
 const menuOpen = ref(false);

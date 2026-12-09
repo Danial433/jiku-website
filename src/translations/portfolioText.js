@@ -247,7 +247,6 @@ export const text = {
     // Desk Editor (DeskEditorView.vue): owner only
     deskEditor: {
       title: "Éditeur du bureau",
-      menu: "Connexion admin",
       tabNotes: "Notes",
       tabFacts: "Faits du jour",
       checking: "Vérification de la connexion…",
@@ -308,7 +307,8 @@ export const text = {
     entrance: {
       title: "Bienvenue sur mon bureau.",
       message: "Entre et jette un œil.",
-      enter: "Entrer sur le bureau"
+      guest: "Entrer en invité",
+      owner: "Connexion propriétaire…"
     },
     taskbar: {
       label: "Barre des tâches",
@@ -786,7 +786,6 @@ export const text = {
     // Desk Editor (DeskEditorView.vue): owner only
     deskEditor: {
       title: "Desk Editor",
-      menu: "Admin Login",
       tabNotes: "Notes",
       tabFacts: "Daily facts",
       checking: "Checking sign-in…",
@@ -847,7 +846,8 @@ export const text = {
     entrance: {
       title: "Welcome to my desktop.",
       message: "Come in and have a look around.",
-      enter: "Enter desktop"
+      guest: "Enter as Guest",
+      owner: "Owner Logon…"
     },
     taskbar: {
       label: "Taskbar",

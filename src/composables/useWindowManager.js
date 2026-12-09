@@ -31,7 +31,7 @@ export const APPS = {
   cast: { route: "/", icon: "pixelarticons:users", image: `${import.meta.env.BASE_URL}jiku-icons/cast.svg`, size: [860, 620] },
   // Fun Fact of the Day: today's published fact (FunFactView.vue).
   fact: { route: "/", icon: "pixelarticons:lightbulb", image: `${import.meta.env.BASE_URL}jiku-icons/fun-fact.svg`, size: [380, 280] },
-  // Desk Editor (Start → Admin Login): owner only, DeskEditorView.vue.
+  // Desk Editor (entrance → Owner Logon…): owner only, DeskEditorView.vue.
   editor: { route: "/", icon: "pixelarticons:edit", size: [860, 620] },
   // Konata Sticky Notes: a borderless 300x100 note (KonataFusen.vue) with the
   // original program icon (see src/data/luckyStarBox.js).

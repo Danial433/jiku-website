@@ -17,7 +17,8 @@ import { playerAssets } from "@/data/luckyStarBox";
 | - Previous / Next change track, and restart it if music was playing.
 | - The time counts whole seconds while playing. After the length written in
 |   the program (+5 seconds) it moves to the next track; after track 10 it stops.
-| Nothing plays until the visitor presses Play. Nothing is remembered between
+| Nothing plays until the visitor enters the desktop (EntranceOverlay.vue
+| starts the current track) or presses Play. Nothing is remembered between
 | visits except the volume (the original has no volume control; the site keeps
 | its quiet level).
 |

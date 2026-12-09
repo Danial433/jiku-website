@@ -12,9 +12,14 @@ Claude handoff · Planning only. Deliver in independently testable phases. Start
 ## 2. Establish the publishing boundary
 
 - Keep GitHub Pages for the Vue site. Proposed backend: a Cloudflare Worker plus D1 for shared posts and facts. Locate/confirm ownership of the existing Worker before changing it; isolate publishing from chat. Review deployment and auth configuration with Danial before provisioning anything.
-- **Start → Admin Login** launches real owner sign-in. Prefer managed identity (e.g. Cloudflare Access on a protected admin origin) over building passwords. The Worker must verify the identity token and allowlisted owner on **every** private read/write. Use a provider-managed secure session, not a localStorage admin flag. The entrance's `useIdentity.js` owner persona is not authorization. Include sign-out, expiry, CSRF/origin protection and tests for unauthorized requests.
+- **Entrance becomes the logon dialog.** Restyle the existing `EntranceOverlay.vue` as a Windows 95-style logon dialog. Do not add a second screen. Keep its compact layout, pixel icon (`PixelMug`), beveled controls and dotted keyboard focus, using the current Jiku OS theme tokens (`--win-*`), not Win95 grey.
+  - Two buttons: **Enter as Guest** and **Owner Logon…**. Guest is the default button (ink outline, autofocus): one click or Enter goes straight to the desktop with no account.
+  - **Owner Logon…** closes the entrance the same way, then starts the real authentication flow below (the Desk Editor sign-in). Choosing it grants nothing by itself: no editing or publishing until the Worker verifies the owner. It stays separate from the ChatRoom persona in `useIdentity.js` for now.
+  - Both buttons run the existing entry path: set `jiku-entered`, dispatch `jiku-entered`, start the media player's current BGM (`useMusicPlayer.js`) on entry, and leave saved desktop layout untouched. Add EN/FR labels under `entrance` in `portfolioText.js`. Esc still never skips the dialog.
+  - Remove **Start → Admin Login** once Owner Logon works; the entrance is the only owner entry point.
+- Owner Logon launches real owner sign-in. Prefer managed identity (e.g. Cloudflare Access on a protected admin origin) over building passwords. The Worker must verify the identity token and allowlisted owner on **every** private read/write. Use a provider-managed secure session, not a localStorage admin flag. The entrance's `useIdentity.js` owner persona is not authorization. Include sign-out, expiry, CSRF/origin protection and tests for unauthorized requests.
 - Separate public read endpoints (published material only) from protected draft/editor endpoints. Model a note with a stable ID, body, optional title/link, status and publication timestamp; a fact with text and a scheduled calendar date. Use text or safely rendered Markdown, not arbitrary HTML or executable site edits. Only allow safe links and explicitly supported internal app targets.
-- Done when: a visitor cannot read drafts or change anything, even by calling the API directly; an authenticated owner can publish; a second browser sees the publication without a rebuild.
+- Done when: a visitor cannot read drafts or change anything, even by calling the API directly; an authenticated owner can publish; a second browser sees the publication without a rebuild. Entrance: Enter on open enters as Guest; Owner Logon… without completing sign-in leaves the visitor with guest access only; music starts after either button; a saved layout survives both paths; labels switch EN/FR.
 
 ## 3. Build Desk Notes (`Bulletin.exe`)
 
@@ -41,7 +46,7 @@ Claude handoff · Planning only. Deliver in independently testable phases. Start
 
 1. Ship and test layout persistence on its own.
 2. Review Desk Notes visually with fixture posts while testing auth/storage in a private preview.
-3. Connect the reader and editor; publish a test note and fact from the site and verify in a separate visitor browser.
+3. Convert the entrance into the logon dialog and point Owner Logon… at the sign-in flow. Connect the reader and editor; publish a test note and fact from the site and verify in a separate visitor browser.
 4. Enable auto-show last. Run the production build and check EN/FR, mobile, keyboard use and anonymous/owner flows before deploying.
 
 **Scope for v1:** edit notes and facts, not arbitrary page layouts or source code. No visitor accounts, cloud layout sync, comments, likes or analytics required.
