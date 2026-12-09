@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node -e \"require('fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
+    "build": "vite build && node -e \"for (const f of ['404', 'hobbies', 'chatroom']) require('fs').copyFileSync('dist/index.html', 'dist/' + f + '.html')\"",
     "preview": "vite preview"
   },
   "dependencies": {
