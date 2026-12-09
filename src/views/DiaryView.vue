@@ -1,298 +1,198 @@
 <template>
   <!--
-    Hobbies.exe app window content (Jiku OS): a Win95 property sheet with three
-    tabs. Panels stay mounted (v-show), so switching tabs never refetches
-    AniList or loses loaded entries. Layout follows the window's width through
-    container queries. Data logic below is unchanged from the accepted AniList
-    implementation (plus cover images in the query).
+    Hobbies.exe (Jiku OS): an Explorer window on C:\Jiku\Hobbies, with the same
+    toolbar, large-icon list, keyboard and status bar as My Computer. The folder
+    holds three things, and each one opens in place (Back returns):
+      manga shelf   the live AniList collection as a literal bookshelf,
+                    one plank per reading status
+      blinkies      the 9 blinkies as files
+      vn.txt        one line of text
+    AniList data logic is unchanged from the accepted implementation; it loads
+    when the window opens, so the shelf is ready by the time it is opened.
   -->
-  <div class="hobbies">
-    <div
-      role="tablist"
-      :aria-label="ui.tabsLabel"
-      class="hobbies__tabs"
-      @keydown="onTabKeydown"
-    >
-      <button
-        v-for="tab in tabs"
-        :id="`hobbies-tab-${tab.key}`"
-        :key="tab.key"
-        :ref="(el) => (tabRefs[tab.key] = el)"
-        type="button"
-        role="tab"
-        class="hobbies__tab"
-        :class="{ 'is-selected': activeTab === tab.key }"
-        :aria-selected="activeTab === tab.key ? 'true' : 'false'"
-        :aria-controls="`hobbies-panel-${tab.key}`"
-        :tabindex="activeTab === tab.key ? 0 : -1"
-        @click="selectTab(tab.key)"
-      >
-        <span class="hobbies__tab-label">{{ tab.label }}</span>
+  <div ref="rootRef" class="explorer hobbies" tabindex="-1" @keydown="onRootKeydown">
+    <!-- Toolbar: Back, Up, address bar (+ Refresh and AniList on the shelf) -->
+    <div class="explorer__toolbar">
+      <button type="button" class="win-btn" :disabled="!history.length" @click="goBack">
+        <Icon icon="pixelarticons:arrow-left" class="h-4 w-4 shrink-0" aria-hidden="true" />
+        {{ ex.back }}
       </button>
+      <button
+        type="button"
+        class="win-btn explorer__up"
+        :disabled="!current.parent"
+        :aria-label="ui.up"
+        :title="ui.up"
+        @click="goUp"
+      >
+        <Icon icon="pixelarticons:arrow-up" class="h-4 w-4 shrink-0" aria-hidden="true" />
+      </button>
+
+      <div class="explorer__address">
+        <span :id="ids.address" class="explorer__address-label">{{ ex.address }}</span>
+        <output class="win-field explorer__address-field" :aria-labelledby="ids.address" aria-live="polite">
+          <img :src="current.icon" width="16" height="16" alt="" class="explorer__icon-sm" />
+          <span class="truncate">{{ addressPath }}</span>
+        </output>
+      </div>
+
+      <template v-if="location === 'manga'">
+        <button type="button" class="win-btn" :disabled="loadingManga" @click="fetchMangaList">
+          <Icon
+            icon="mingcute:refresh-2-fill"
+            class="h-4 w-4 shrink-0"
+            :class="{ 'animate-spin': loadingManga }"
+            aria-hidden="true"
+          />
+          {{ ui.refresh }}
+        </button>
+        <a href="https://anilist.co/user/Jikue" target="_blank" rel="noopener noreferrer" class="win-btn">
+          <Icon icon="mingcute:external-link-fill" class="h-4 w-4 shrink-0" aria-hidden="true" />
+          AniList
+        </a>
+      </template>
     </div>
 
-    <div class="hobbies__sheet">
-      <!-- ===== Tab 1: Currently ===== -->
-      <section
-        v-show="activeTab === 'currently'"
-        id="hobbies-panel-currently"
-        role="tabpanel"
-        aria-labelledby="hobbies-tab-currently"
-        tabindex="0"
-        class="hobbies__panel"
-      >
-        <!-- What I'm into right now leads the tab -->
-        <dl class="currently bevel-sunken">
-          <div v-for="item in currently" :key="item.key" class="currently__item">
-            <img
-              :src="item.icon"
-              width="16"
-              height="16"
-              alt=""
-              aria-hidden="true"
-              class="currently__icon image-render-pixel"
-            />
-            <div class="min-w-0">
-              <dt class="currently__label">{{ item.label }}</dt>
-              <dd class="currently__text">{{ item.text }}</dd>
-            </div>
-          </div>
-        </dl>
-
-        <section class="group-box" aria-labelledby="hobbies-interests-heading">
-          <h3 id="hobbies-interests-heading" class="group-box__label">
-            <span class="truncate">{{ ui.interestsWindow }}</span>
-          </h3>
-
-          <ul class="interests">
-            <li v-for="interest in interests" :key="interest.key" class="interests__item">
-              <h4 class="interests__title">{{ interest.title }}</h4>
-              <p class="interests__tags">{{ interest.tags }}</p>
-              <p class="interests__text">{{ interest.text }}</p>
-            </li>
-          </ul>
-        </section>
-
-        <section class="group-box" aria-labelledby="hobbies-about-heading">
-          <h3 id="hobbies-about-heading" class="group-box__label">
-            <span class="truncate">{{ t.hobbies.personalTitle }}</span>
-          </h3>
-
-          <p class="about__subtitle">{{ t.hobbies.subtitle }}</p>
-          <p class="about__text">{{ t.hobbies.personalText }}</p>
-
-          <ul class="about__tags" :aria-label="t.hobbies.personalTitle">
-            <li v-for="tag in personalTags" :key="tag" class="about__tag">{{ tag }}</li>
-          </ul>
-        </section>
-
-        <section class="group-box" aria-labelledby="hobbies-readme-heading">
-          <h3 id="hobbies-readme-heading" class="group-box__label">
-            <span class="truncate">{{ ui.readmeWindow }}</span>
-          </h3>
-
-          <p class="about__text">{{ t.hobbies.closingText }}</p>
-        </section>
-
-        <div class="win-statusbar">
-          <span class="win-pane">{{ t.hobbies.personalTitle }}</span>
-          <span class="win-pane flex-none">{{ interests.length }} {{ ui.interestsCount }}</span>
-        </div>
-      </section>
-
-      <!-- ===== Tab 2: Manga shelf (AniList) ===== -->
-      <section
-        v-show="activeTab === 'manga'"
-        id="hobbies-panel-manga"
-        role="tabpanel"
-        aria-labelledby="hobbies-tab-manga"
-        tabindex="0"
-        class="hobbies__panel"
-      >
-        <!-- Toolbar -->
-        <div class="shelf-toolbar">
-          <p class="shelf-toolbar__text">
-            <span class="font-bold">{{ t.hobbies.mangaListTitle }}.</span>
-            {{ t.hobbies.anilistText }}
-          </p>
-
-          <div class="flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="win-btn"
-              :disabled="loadingManga"
-              @click="fetchMangaList"
-            >
-              <Icon
-                icon="mingcute:refresh-2-fill"
-                class="h-4 w-4 shrink-0"
-                :class="{ 'animate-spin': loadingManga }"
-                aria-hidden="true"
-              />
-              {{ ui.refresh }}
-            </button>
-
-            <a
-              href="https://anilist.co/user/Jikue"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="win-btn"
-            >
-              <Icon icon="mingcute:external-link-fill" class="h-4 w-4 shrink-0" aria-hidden="true" />
-              {{ t.hobbies.anilistButton }}
-            </a>
-          </div>
-        </div>
-
-        <!-- Statistics: from the full fetched collection (allMangaList) -->
-        <dl class="stats">
-          <div v-for="stat in statPanels" :key="stat.key" class="stats__item bevel-sunken">
-            <dt class="stats__label">{{ stat.label }}</dt>
-            <dd class="stats__value">{{ stat.value }}</dd>
-          </div>
-        </dl>
-
-        <!-- Shelf: one sunken field holding the state or the covers -->
-        <div class="shelf bevel-sunken" :aria-busy="loadingManga">
-          <!-- Loading -->
-          <div v-if="loadingManga" class="shelf__state" role="status">
-            <Icon icon="mingcute:loading-fill" class="shelf__state-icon animate-spin" aria-hidden="true" />
-            <p>{{ t.hobbies.loading }}</p>
-          </div>
-
-          <!-- Error, with retry -->
-          <div v-else-if="mangaError" class="shelf__state" role="alert">
-            <Icon icon="mingcute:warning-fill" class="shelf__state-icon" aria-hidden="true" />
-            <p class="font-bold">{{ ui.loadError }}</p>
-            <p class="shelf__state-detail">{{ mangaError }}</p>
-            <button type="button" class="win-btn mt-2" @click="fetchMangaList">
-              <Icon icon="mingcute:refresh-2-fill" class="h-4 w-4 shrink-0" aria-hidden="true" />
-              {{ ui.tryAgain }}
-            </button>
-          </div>
-
-          <!-- Empty -->
-          <p v-else-if="mangaList.length === 0" class="shelf__state">
-            {{ ui.empty }}
-          </p>
-
-          <!-- Covers -->
-          <ul v-else class="shelf__grid">
-            <li v-for="item in mangaList" :key="item.id">
-              <a
-                :href="item.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="shelf__item"
-              >
-                <span class="shelf__cover">
-                  <img
-                    v-if="item.cover"
-                    :src="item.cover"
-                    :srcset="item.coverLarge ? `${item.cover} 1x, ${item.coverLarge} 2x` : undefined"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    class="shelf__cover-img"
-                  />
-                  <img
-                    v-else
-                    :src="mangaIcon"
-                    width="32"
-                    height="32"
-                    alt=""
-                    class="shelf__cover-placeholder image-render-pixel"
-                  />
-                </span>
-
-                <span class="shelf__title">{{ item.title }}</span>
-
-                <span class="shelf__meta">
-                  <span class="status-badge" :class="statusClass(item.status)">
-                    {{ formatStatus(item.status) }}
-                  </span>
-                </span>
-
-                <span class="shelf__numbers">
-                  <span>{{ t.hobbies.tableChapters }} {{ formatChapters(item) }}</span>
-                  <span>{{ t.hobbies.tableScore }} {{ formatScore(item.score) }}</span>
-                </span>
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Show more -->
-        <div
-          v-if="!loadingManga && !mangaError && allMangaList.length > 0"
-          class="flex justify-center"
+    <div
+      ref="viewRef"
+      class="explorer__view bevel-sunken"
+      :tabindex="location === 'hobbies' ? -1 : 0"
+      :aria-label="location === 'hobbies' ? undefined : current.label"
+    >
+      <!-- ===== C:\Jiku\Hobbies ===== -->
+      <template v-if="location === 'hobbies'">
+        <ul
+          role="listbox"
+          :aria-label="current.label"
+          :aria-describedby="ids.hint"
+          class="explorer__items"
         >
-          <button v-if="hasMoreManga" type="button" class="win-btn" @click="loadMoreManga">
-            <Icon icon="mingcute:down-fill" class="h-4 w-4 shrink-0" aria-hidden="true" />
-            {{ ui.showMore }}
+          <li
+            v-for="(item, i) in items"
+            :key="item.key"
+            role="option"
+            :aria-selected="item.key === selected ? 'true' : 'false'"
+            :tabindex="item.key === focusKey ? 0 : -1"
+            :data-item="item.key"
+            class="explorer__item"
+            @pointerdown="pointerType = $event.pointerType"
+            @click="onItemClick(item)"
+            @dblclick="openItem(item)"
+            @keydown="onItemKeydown($event, i)"
+          >
+            <img :src="item.icon" width="32" height="32" alt="" draggable="false" class="explorer__icon-lg" />
+            <span class="explorer__item-label">{{ item.label }}</span>
+          </li>
+        </ul>
+        <p :id="ids.hint" class="sr-only">{{ ex.openHint }}</p>
+      </template>
+
+      <!-- ===== manga shelf ===== -->
+      <div v-else-if="location === 'manga'" class="shelf" :aria-busy="loadingManga">
+        <div v-if="loadingManga && !allMangaList.length" class="shelf__state" role="status">
+          <Icon icon="mingcute:loading-fill" class="shelf__state-icon animate-spin" aria-hidden="true" />
+          <p>{{ t.hobbies.loading }}</p>
+        </div>
+
+        <div v-else-if="mangaError" class="shelf__state" role="alert">
+          <Icon icon="mingcute:warning-fill" class="shelf__state-icon" aria-hidden="true" />
+          <p class="font-bold">{{ ui.loadError }}</p>
+          <p class="shelf__state-detail">{{ mangaError }}</p>
+          <button type="button" class="win-btn mt-2" @click="fetchMangaList">
+            <Icon icon="mingcute:refresh-2-fill" class="h-4 w-4 shrink-0" aria-hidden="true" />
+            {{ ui.tryAgain }}
           </button>
-
-          <p v-else class="shelf-toolbar__muted">
-            {{ ui.allDisplayed }}
-          </p>
         </div>
 
-        <div class="win-statusbar">
-          <span class="win-pane" aria-live="polite">
-            <template v-if="loadingManga">{{ t.hobbies.loading }}</template>
-            <template v-else-if="allMangaList.length > 0">
-              {{ ui.showing }} {{ mangaList.length }} {{ ui.of }} {{ allMangaList.length }} {{ ui.entries }}
-            </template>
-            <template v-else>{{ mangaStats.total }} {{ ui.entries }}</template>
-          </span>
-          <span class="win-pane">
-            <template v-if="formattedLastUpdated">{{ ui.lastUpdated }}: {{ formattedLastUpdated }}</template>
-            <template v-else>{{ ui.notUpdated }}</template>
-          </span>
-          <span class="win-pane flex-none">AniList · Jikue</span>
-        </div>
-      </section>
+        <template v-else>
+          <section
+            v-for="plank in planks"
+            :key="plank.key"
+            class="shelf__section"
+            :aria-labelledby="`${ids.plank}-${plank.key}`"
+          >
+            <h3 :id="`${ids.plank}-${plank.key}`" class="shelf__label">
+              {{ plank.label }} <span class="shelf__count">{{ plank.books.length }}</span>
+            </h3>
 
-      <!-- ===== Tab 3: Blinkies ===== -->
-      <section
-        v-show="activeTab === 'blinkies'"
-        id="hobbies-panel-blinkies"
-        role="tabpanel"
-        aria-labelledby="hobbies-tab-blinkies"
-        tabindex="0"
-        class="hobbies__panel"
-      >
-        <p class="shelf-toolbar__text">
-          <span class="font-bold">{{ t.hobbies.blinkiesTitle }}.</span>
-          {{ t.hobbies.blinkiesText }}
-        </p>
+            <!-- Books stand on the planks drawn by the list's background. -->
+            <ul class="shelf__books">
+              <li v-for="book in plank.books" :key="book.id">
+                <a :href="book.url" :title="book.title" target="_blank" rel="noopener noreferrer" class="book">
+                  <span class="book__cover">
+                    <img
+                      v-if="book.cover"
+                      :src="book.cover"
+                      :srcset="book.coverLarge ? `${book.cover} 1x, ${book.coverLarge} 2x` : undefined"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      class="book__img"
+                    />
+                    <img
+                      v-else
+                      :src="mangaIcon"
+                      width="32"
+                      height="32"
+                      alt=""
+                      class="book__placeholder image-render-pixel"
+                    />
+                  </span>
+                  <span class="book__title">{{ book.title }}</span>
+                  <span class="book__meta">{{ formatBookMeta(book) }}</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </template>
+      </div>
 
-        <!-- 88x31 originals shown at 2x, pixelated -->
-        <ul class="blinkies bevel-sunken">
-          <li v-for="blinkie in blinkies" :key="blinkie.name">
+      <!-- ===== blinkies ===== -->
+      <div v-else-if="location === 'blinkies'" class="blinkies">
+        <p class="blinkies__note">{{ ui.blinkiesNote }}</p>
+
+        <ul class="blinkies__files">
+          <li v-for="blinkie in blinkies" :key="blinkie.file" class="blinkies__file">
             <img
               :src="blinkie.src"
-              :alt="blinkie.name"
+              :alt="blinkie.alt"
               width="88"
               height="31"
               class="blinkies__img image-render-pixel"
               loading="lazy"
             />
+            <span class="blinkies__name">{{ blinkie.file }}</span>
           </li>
         </ul>
+      </div>
 
-        <div class="win-statusbar">
-          <span class="win-pane">{{ ui.blinkiesWindow }}</span>
-          <span class="win-pane flex-none">{{ blinkies.length }} × 88×31</span>
-        </div>
-      </section>
+      <!-- ===== vn.txt ===== -->
+      <p v-else-if="location === 'vn'" class="textfile">{{ ui.vnText }}</p>
+    </div>
+
+    <!-- Status bar -->
+    <div class="win-statusbar">
+      <template v-if="location === 'manga'">
+        <span class="win-pane" role="status">
+          <template v-if="loadingManga">{{ t.hobbies.loading }}</template>
+          <template v-else>{{ shelfSummary }}</template>
+        </span>
+        <span class="win-pane flex-none">
+          <template v-if="formattedLastUpdated">{{ ui.lastUpdated }} {{ formattedLastUpdated }}</template>
+          <template v-else>{{ ui.notUpdated }}</template>
+        </span>
+      </template>
+      <span v-else class="win-pane" role="status">{{ statusText }}</span>
     </div>
   </div>
 </template>
 
+<script>
+let hobbiesCount = 0;
+</script>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { Icon } from "@iconify/vue";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
@@ -303,13 +203,21 @@ const t = computed(() => {
   return text[currentLanguage.value];
 });
 
+const ex = computed(() => t.value.explorer);
+
+const n = ++hobbiesCount;
+const ids = { address: `hobbies-address-${n}`, hint: `hobbies-hint-${n}`, plank: `hobbies-plank-${n}` };
+
+const rootRef = ref(null);
+const viewRef = ref(null);
+
 /*
 |--------------------------------------------------------------------------
 | Small interface translations
 |--------------------------------------------------------------------------
 |
-| These texts are kept here so you do not need to immediately add more
-| keys to portfolioText.js.
+| Kept here so portfolioText.js does not need more keys. The captions are
+| Danial's own words.
 |
 */
 
@@ -318,123 +226,174 @@ const ui = computed(() => {
 
   return isFrench
     ? {
-        lastUpdated: "Dernière mise à jour",
-        notUpdated: "Pas encore mis à jour",
+        up: "Dossier parent",
+        mangaShelf: "étagère manga",
+        blinkies: "blinkies",
         refresh: "Actualiser",
         loadError: "Impossible de charger la liste AniList",
         tryAgain: "Réessayer",
-        showing: "Affichage de",
-        of: "sur",
-        entries: "entrées",
-        showMore: "Afficher plus",
-        allDisplayed: "Toutes les entrées sont affichées",
-        empty: "Aucune entrée manga pour le moment.",
-        interestsWindow: "C:\\Jiku\\Intérêts",
-        interestsCount: "centres d’intérêt",
-        blinkiesWindow: "Blinkies.gif",
-        anilistWindow: "AniList_Tracker.exe",
-        readmeWindow: "readme.txt",
-        tabsLabel: "Sections de Hobbies.exe",
-        tabManga: "Étagère manga",
-        tabBlinkies: "Blinkies"
+        lastUpdated: "mis à jour",
+        notUpdated: "pas encore mis à jour",
+        planks: {
+          reading: "en cours",
+          done: "fini",
+          paused: "en pause",
+          dropped: "lâché",
+          someday: "un jour",
+          other: "autre"
+        },
+        summary: "{total} manga · {reading} en cours · {completed} finis · moyenne {average}",
+        chapter: "ch.",
+        blinkiesNote: "je les ai juste pris parce qu'ils avaient l'air cool",
+        vnText: "je lis tellement de vn en ce moment que je sais même pas comment les mettre lol"
       }
     : {
-        lastUpdated: "Last updated",
-        notUpdated: "Not updated yet",
+        up: "Up one level",
+        mangaShelf: "manga shelf",
+        blinkies: "blinkies",
         refresh: "Refresh",
         loadError: "Unable to load the AniList list",
         tryAgain: "Try again",
-        showing: "Showing",
-        of: "of",
-        entries: "entries",
-        showMore: "Show more",
-        allDisplayed: "All entries are displayed",
-        empty: "No manga entries yet.",
-        interestsWindow: "C:\\Jiku\\Interests",
-        interestsCount: "interests",
-        blinkiesWindow: "Blinkies.gif",
-        anilistWindow: "AniList_Tracker.exe",
-        readmeWindow: "readme.txt",
-        tabsLabel: "Hobbies.exe sections",
-        tabManga: "Manga shelf",
-        tabBlinkies: "Blinkies"
+        lastUpdated: "updated",
+        notUpdated: "not updated yet",
+        planks: {
+          reading: "reading",
+          done: "done",
+          paused: "paused",
+          dropped: "dropped",
+          someday: "someday",
+          other: "other"
+        },
+        summary: "{total} manga · {reading} reading · {completed} done · avg {average}",
+        chapter: "ch",
+        blinkiesNote: "i just picked them cause they looked cool",
+        vnText: "im currently reading so many vns i dont know how to put them lol"
       };
 });
 
 /*
 |--------------------------------------------------------------------------
-| Page content lists (all text comes from portfolioText.js)
+| Folder and its contents
 |--------------------------------------------------------------------------
 */
 
-const personalTags = computed(() => {
-  return t.value.hobbies.personalSubtitle
-    .split("•")
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-});
+const shortcutIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.png`;
+const jikuIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.svg`;
 
-const interests = computed(() => {
-  const h = t.value.hobbies;
+// Home's 16x16 manga icon, the shelf's placeholder for a missing cover.
+const mangaIcon = `${import.meta.env.BASE_URL}interest-icons/manga.png`;
 
-  return [
-    { key: "gaming", title: h.gamingTitle, tags: h.gamingSubtitle, text: h.gamingText },
-    { key: "manga", title: h.mangaTitle, tags: h.mangaSubtitle, text: h.mangaText },
-    { key: "web", title: h.webTitle, tags: h.webSubtitle, text: h.webText },
-    { key: "japan", title: h.japanTitle, tags: h.japanSubtitle, text: h.japanText }
-  ];
-});
+const folders = computed(() => ({
+  hobbies: { label: "C:\\Jiku\\Hobbies", icon: shortcutIcon("folder"), parent: null },
+  manga: { label: ui.value.mangaShelf, icon: shortcutIcon("folder"), parent: "hobbies" },
+  blinkies: { label: ui.value.blinkies, icon: shortcutIcon("folder"), parent: "hobbies" },
+  vn: { label: "vn.txt", icon: jikuIcon("text-file"), parent: "hobbies" }
+}));
 
-// Home's 16x16 interest icons, reused (public/interest-icons, decorative).
-const pixelIcon = (name) => `${import.meta.env.BASE_URL}interest-icons/${name}.png`;
-const mangaIcon = pixelIcon("manga");
-
-const currently = computed(() => {
-  const h = t.value.hobbies;
-
-  return [
-    { key: "reading", icon: mangaIcon, label: h.reading, text: h.readingText },
-    { key: "games", icon: pixelIcon("grass"), label: h.games, text: h.gamesText },
-    { key: "learning", icon: pixelIcon("terminal"), label: h.learning, text: h.learningText },
-    { key: "discovery", icon: pixelIcon("flask"), label: h.discovery, text: h.discoveryText }
-  ];
-});
+const items = computed(() => [
+  { key: "manga", label: ui.value.mangaShelf, icon: shortcutIcon("folder") },
+  { key: "blinkies", label: ui.value.blinkies, icon: shortcutIcon("folder") },
+  { key: "vn", label: "vn.txt", icon: jikuIcon("text-file") }
+]);
 
 /*
 |--------------------------------------------------------------------------
-| Tabs (WAI-ARIA tabs: automatic activation, roving tabindex)
+| Navigation (as in My Computer)
 |--------------------------------------------------------------------------
 */
 
-const tabs = computed(() => [
-  { key: "currently", label: t.value.hobbies.currentlyTitle },
-  { key: "manga", label: ui.value.tabManga },
-  { key: "blinkies", label: ui.value.tabBlinkies }
-]);
+const location = ref("hobbies");
+const selected = ref(null);
+const history = ref([]); // [{ location, selected }], newest last
 
-const activeTab = ref("currently");
-const tabRefs = reactive({});
+const current = computed(() => folders.value[location.value]);
 
-function selectTab(key) {
-  activeTab.value = key;
+const addressPath = computed(() => {
+  const parts = [];
+  for (let id = location.value; id; id = folders.value[id].parent) parts.unshift(folders.value[id].label);
+  return parts.join("\\");
+});
+
+const statusText = computed(() => {
+  if (location.value === "hobbies") return ex.value.objects.replace("{n}", items.value.length);
+  if (location.value === "blinkies") return ex.value.objects.replace("{n}", blinkies.length);
+  return current.value.label;
+});
+
+function navigate(to, select = null) {
+  if (to === location.value) return;
+  history.value.push({ location: location.value, selected: selected.value });
+  location.value = to;
+  selected.value = select;
+  focusItem(select);
 }
 
-async function onTabKeydown(event) {
-  const keys = tabs.value.map((tab) => tab.key);
-  const index = keys.indexOf(activeTab.value);
-  const next = {
-    ArrowRight: (index + 1) % keys.length,
-    ArrowLeft: (index - 1 + keys.length) % keys.length,
-    Home: 0,
-    End: keys.length - 1
-  }[event.key];
+function goBack() {
+  const previous = history.value.pop();
+  if (!previous) return;
+  location.value = previous.location;
+  selected.value = previous.selected;
+  focusItem(previous.selected);
+}
 
-  if (next === undefined) return;
+// Up selects the folder you came from, as Explorer does.
+function goUp() {
+  const parent = current.value.parent;
+  if (parent) navigate(parent, location.value);
+}
 
-  event.preventDefault();
-  selectTab(keys[next]);
-  await nextTick();
-  tabRefs[keys[next]]?.focus();
+function openItem(item) {
+  selected.value = item.key;
+  navigate(item.key);
+}
+
+// Backspace and Alt+Left go back, Alt+Up goes up, as in Explorer.
+function onRootKeydown(event) {
+  const back = (event.key === "Backspace" && !event.altKey) || (event.key === "ArrowLeft" && event.altKey);
+  if (back && history.value.length) {
+    event.preventDefault();
+    goBack();
+  } else if (event.key === "ArrowUp" && event.altKey && current.value.parent) {
+    event.preventDefault();
+    goUp();
+  }
+}
+
+let pointerType = "mouse";
+
+// The item that takes Tab focus: the selected one, else the first.
+const focusKey = computed(() =>
+  items.value.some((item) => item.key === selected.value) ? selected.value : items.value[0]?.key
+);
+
+function focusItem(key) {
+  nextTick(() => {
+    const k = key ?? focusKey.value;
+    const target = location.value === "hobbies" && k && rootRef.value?.querySelector(`[data-item="${k}"]`);
+    // Inside a file or subfolder there is no icon list: focus the view, so it
+    // shows a focus ring and scrolls with the keyboard.
+    (target || viewRef.value || rootRef.value)?.focus();
+  });
+}
+
+// A mouse click selects and a double-click opens; a tap opens at once.
+function onItemClick(item) {
+  if (pointerType === "mouse") selected.value = item.key;
+  else openItem(item);
+}
+
+function onItemKeydown(event, index) {
+  const last = items.value.length - 1;
+  const moves = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: last };
+  if (event.key === "Enter") {
+    event.preventDefault();
+    openItem(items.value[index]);
+  } else if (event.key in moves && !event.altKey) {
+    event.preventDefault();
+    const next = items.value[Math.min(Math.max(moves[event.key], 0), last)];
+    selected.value = next.key;
+    focusItem(next.key);
+  }
 }
 
 /*
@@ -444,67 +403,30 @@ async function onTabKeydown(event) {
 */
 
 const blinkies = [
-  {
-    name: "Blinkie 1",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie1.gif`
-  },
-  {
-    name: "Blinkie 2",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie2.gif`
-  },
-  {
-    name: "Blinkie 3",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie3.gif`
-  },
-  {
-    name: "Blinkie 4",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie4.gif`
-  },
-  {
-    name: "Blinkie 5",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie5.gif`
-  },
-  {
-    name: "Blinkie 6",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie6.gif`
-  },
-  {
-    name: "Blinkie 7",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie7.png`
-  },
-  {
-    name: "Blinkie 8",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie8.gif`
-  },
-  {
-    name: "Blinkie 9",
-    src: `${import.meta.env.BASE_URL}blinkies/blinkie9.png`
-  }
-];
+  { file: "blinkie1.gif", alt: "Never Internet Explorer" },
+  { file: "blinkie2.gif", alt: "Google" },
+  { file: "blinkie3.gif", alt: "GeoCities Pipeline" },
+  { file: "blinkie4.gif", alt: "A sword on black" },
+  { file: "blinkie5.gif", alt: "I love Caramelldansen" },
+  { file: "blinkie6.gif", alt: "i love stars" },
+  { file: "blinkie7.png", alt: "A laughing face" },
+  { file: "blinkie8.gif", alt: "Vocaloid fan" },
+  { file: "blinkie9.png", alt: "Yep! I play Minecraft" }
+].map((blinkie) => ({ ...blinkie, src: `${import.meta.env.BASE_URL}blinkies/${blinkie.file}` }));
 
 /*
 |--------------------------------------------------------------------------
-| AniList settings
+| AniList settings and state
 |--------------------------------------------------------------------------
 */
 
 const ANILIST_API_URL = "https://graphql.anilist.co";
 const ANILIST_USERNAME = "Jikue";
 
-const INITIAL_VISIBLE_ENTRIES = 20;
-const ENTRIES_PER_LOAD = 20;
-
-/*
-|--------------------------------------------------------------------------
-| AniList state
-|--------------------------------------------------------------------------
-*/
-
 const loadingManga = ref(false);
 const mangaError = ref("");
 
 const allMangaList = ref([]);
-const visibleCount = ref(INITIAL_VISIBLE_ENTRIES);
 
 const lastUpdated = ref(null);
 
@@ -554,20 +476,36 @@ const query = `
 
 /*
 |--------------------------------------------------------------------------
-| Computed displayed list
+| Shelf planks
 |--------------------------------------------------------------------------
 |
-| allMangaList contains the complete AniList collection.
-| mangaList only contains the entries currently displayed in the table.
+| One plank per reading status, in the existing status order. Each plank
+| keeps the sorted order (most recently updated first). Empty planks are
+| left out.
 |
 */
 
-const mangaList = computed(() => {
-  return allMangaList.value.slice(0, visibleCount.value);
-});
+const plankOf = {
+  CURRENT: "reading",
+  REPEATING: "reading",
+  COMPLETED: "done",
+  PAUSED: "paused",
+  DROPPED: "dropped",
+  PLANNING: "someday"
+};
 
-const hasMoreManga = computed(() => {
-  return visibleCount.value < allMangaList.value.length;
+const plankOrder = ["reading", "done", "paused", "dropped", "someday", "other"];
+
+const planks = computed(() => {
+  const groups = new Map(plankOrder.map((key) => [key, []]));
+
+  for (const book of allMangaList.value) {
+    groups.get(plankOf[book.status] || "other").push(book);
+  }
+
+  return plankOrder
+    .filter((key) => groups.get(key).length)
+    .map((key) => ({ key, label: ui.value.planks[key], books: groups.get(key) }));
 });
 
 /*
@@ -575,8 +513,7 @@ const hasMoreManga = computed(() => {
 | Manga statistics
 |--------------------------------------------------------------------------
 |
-| Statistics are calculated from the complete collection, not only the
-| first 20 visible entries.
+| Statistics are calculated from the complete collection.
 |
 */
 
@@ -614,15 +551,19 @@ const mangaStats = computed(() => {
   };
 });
 
-const statPanels = computed(() => {
-  const h = t.value.hobbies;
+const shelfSummary = computed(() => {
+  const stats = mangaStats.value;
 
-  return [
-    { key: "total", label: h.entries, value: mangaStats.value.total },
-    { key: "completed", label: h.completed, value: mangaStats.value.completed },
-    { key: "reading", label: h.readingStat, value: mangaStats.value.reading },
-    { key: "average", label: h.average, value: mangaStats.value.averageScore }
-  ];
+  return ui.value.summary
+    .replace("{total}", stats.total)
+    .replace("{reading}", stats.reading)
+    .replace("{completed}", stats.completed)
+    .replace(
+      "{average}",
+      stats.averageScore === "-"
+        ? "-"
+        : new Intl.NumberFormat(currentLanguage.value === "fr" ? "fr-FR" : "en-GB").format(stats.averageScore)
+    );
 });
 
 /*
@@ -797,7 +738,6 @@ async function fetchMangaList() {
     const sortedEntries = sortMangaEntries(uniqueEntries);
 
     allMangaList.value = sortedEntries;
-    visibleCount.value = INITIAL_VISIBLE_ENTRIES;
     lastUpdated.value = new Date();
 
     if (allMangaList.value.length === 0) {
@@ -824,37 +764,14 @@ async function fetchMangaList() {
 
 /*
 |--------------------------------------------------------------------------
-| Table actions
-|--------------------------------------------------------------------------
-*/
-
-function loadMoreManga() {
-  visibleCount.value += ENTRIES_PER_LOAD;
-}
-
-/*
-|--------------------------------------------------------------------------
 | Formatting
 |--------------------------------------------------------------------------
 */
 
-function formatStatus(status) {
-  return t.value.hobbies.status?.[status] || status;
-}
-
-// Badge colours: reading is the sakura accent, everything else stays neutral.
-function statusClass(status) {
-  if (status === "CURRENT" || status === "REPEATING") return "is-current";
-  if (status === "COMPLETED") return "is-done";
-  return "";
-}
-
-function formatScore(score) {
-  return score ?? "-";
-}
-
-function formatChapters(item) {
-  return `${item.progress} / ${item.chapters ?? "?"}`;
+// "ch 318/?" and, only when scored, "· 9.7".
+function formatBookMeta(book) {
+  const chapters = `${ui.value.chapter} ${book.progress}/${book.chapters ?? "?"}`;
+  return book.score ? `${chapters} · ${book.score}` : chapters;
 }
 
 /*
@@ -869,241 +786,259 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Layout follows the app window's width, not the browser's. */
-.hobbies {
+/* ---------- Explorer frame (same as My Computer) ---------- */
+
+.explorer {
   container-type: inline-size;
-  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.25rem;
   color: var(--win-ink);
+  outline: none;
 }
 
 .image-render-pixel {
   image-rendering: pixelated;
 }
 
-/* ---------- Property-sheet tabs ---------- */
-
-.hobbies__tabs {
-  position: relative;
-  z-index: 1;
+.explorer__toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  padding-left: 2px;
-}
-
-.hobbies__tab {
-  position: relative;
-  margin-top: 2px;
-  padding: 0.375rem 0.875rem 0.3125rem;
-  background-color: var(--win-face);
-  color: var(--win-ink);
-  font-family: var(--win-font-pixel);
-  font-size: 0.9375rem;
-  line-height: 1.1;
-  white-space: nowrap;
-  border-radius: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.125rem 0.375rem;
   box-shadow:
-    inset 1px 1px 0 var(--win-light),
-    inset 2px 2px 0 var(--win-light-2),
-    inset -1px 0 0 var(--win-dark),
-    inset -2px 0 0 var(--win-shadow);
+    0 1px 0 var(--win-light),
+    inset 0 -1px 0 var(--win-shadow);
 }
 
-/* Selected tab: 2px taller, bold, and it covers the sheet's top edge so the
-   two read as one surface. */
-.hobbies__tab.is-selected {
-  z-index: 2;
-  margin-top: 0;
-  margin-bottom: -2px;
-  padding-bottom: calc(0.3125rem + 4px);
-  font-weight: 700;
+.explorer__up {
+  width: 2.25rem;
+  padding: 0;
 }
 
-.hobbies__tab:not(.is-selected) + .hobbies__tab:not(.is-selected) {
-  margin-left: -1px;
+.explorer__address {
+  display: flex;
+  flex: 1 1 14rem;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: 0.125rem;
 }
 
-/* Classic dotted focus rectangle around the label. */
-.hobbies__tab:focus-visible {
+.explorer__address-label {
+  font-family: var(--win-font-pixel);
+  font-size: 0.875rem;
+}
+
+.explorer__address-field {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--win-font-mono);
+  font-size: 0.8125rem;
+}
+
+@container (max-width: 420px) {
+  .explorer__address-label {
+    display: none;
+  }
+}
+
+.explorer__view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.375rem;
+}
+
+.explorer__view:focus-visible {
+  outline: 1px dotted var(--win-ink);
+  outline-offset: -4px;
+}
+
+.explorer__icon-sm {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.explorer__icon-lg {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+.explorer__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.25rem;
+}
+
+.explorer__item {
+  display: flex;
+  width: 7rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.125rem;
+  text-align: center;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.explorer__item-label {
+  padding: 0.0625rem 0.25rem;
+  font-family: var(--win-font-pixel);
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  max-width: 100%;
+}
+
+.explorer__item[aria-selected="true"] .explorer__item-label {
+  background-color: var(--win-select);
+  color: #ffffff;
+}
+
+.explorer__item:focus-visible {
   outline: none;
 }
 
-.hobbies__tab:focus-visible .hobbies__tab-label {
+.explorer__item:focus-visible .explorer__item-label {
   outline: 1px dotted var(--win-ink);
-  outline-offset: 2px;
-}
-
-.hobbies__sheet {
-  padding: 0.875rem 0.75rem 0.75rem;
-  background-color: var(--win-face);
-  box-shadow:
-    inset -1px -1px 0 var(--win-dark),
-    inset 1px 1px 0 var(--win-light),
-    inset -2px -2px 0 var(--win-shadow),
-    inset 2px 2px 0 var(--win-light-2);
-}
-
-.hobbies__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.hobbies__panel:focus-visible {
-  outline: 1px dotted var(--win-ink);
-  outline-offset: 2px;
-}
-
-/* ---------- Currently ---------- */
-
-.currently {
-  display: grid;
-  gap: 1px;
-  padding: 2px;
-  background-color: var(--win-face-shade);
-}
-
-.currently__item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0.875rem;
-  background-color: var(--win-field);
-}
-
-.currently__icon {
-  flex: 0 0 auto;
-  width: 2rem; /* 16px art at 2x */
-  height: 2rem;
-}
-
-.currently__label {
-  font-family: var(--win-font-pixel);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.currently__text {
-  margin-top: 0.125rem;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  color: var(--win-muted);
-}
-
-@container (min-width: 34rem) {
-  .currently {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* ---------- Interests, about, readme ---------- */
-
-.interests {
-  display: grid;
-  gap: 1rem 1.5rem;
-}
-
-@container (min-width: 42rem) {
-  .interests {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.interests__title {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.interests__tags {
-  margin-top: 0.125rem;
-  font-family: var(--win-font-mono);
-  font-size: 0.75rem;
-  color: var(--win-muted);
-}
-
-.interests__text,
-.about__text {
-  margin-top: 0.375rem;
-  max-width: 65ch;
-  line-height: 1.6;
-}
-
-.about__subtitle {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.about__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-top: 0.75rem;
-}
-
-.about__tag {
-  padding: 0.125rem 0.5rem;
-  background-color: var(--win-face-shade);
-  font-family: var(--win-font-pixel);
-  font-size: 0.875rem;
-  box-shadow: inset 0 0 0 1px var(--win-shadow);
+  outline-offset: 1px;
 }
 
 /* ---------- Manga shelf ---------- */
 
-.shelf-toolbar {
+/*
+  Every book cell has the same fixed size, so the planks can be painted by
+  the list's background: one raised plank under each row of covers. A row
+  is cover + plank + label; the background repeats once per row + gap.
+*/
+.shelf__books {
+  --book-w: 5.5rem;
+  --cover-h: 8.25rem; /* 2:3 */
+  --plank-h: 0.9375rem; /* 15px: 5px top surface, 10px front edge */
+  --label-h: 3.375rem; /* 2 title lines + 1 meta line */
+  --row-gap: 0.875rem;
+  --row-h: calc(var(--cover-h) + var(--plank-h) + var(--label-h));
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--book-w));
+  grid-auto-rows: var(--row-h);
+  gap: var(--row-gap) 1rem;
+  padding: 0 0.75rem;
+  --p0: var(--cover-h);
+  --p1: calc(var(--cover-h) + 5px);
+  --p2: calc(var(--cover-h) + var(--plank-h));
+  background-image: linear-gradient(
+    to bottom,
+    transparent var(--p0),
+    var(--win-face-shade) var(--p0) var(--p1),
+    var(--win-shadow) var(--p1) calc(var(--p1) + 1px),
+    var(--win-light) calc(var(--p1) + 1px) calc(var(--p1) + 2px),
+    var(--win-face) calc(var(--p1) + 2px) calc(var(--p2) - 2px),
+    var(--win-shadow) calc(var(--p2) - 2px) calc(var(--p2) - 1px),
+    var(--win-dark) calc(var(--p2) - 1px) var(--p2),
+    transparent var(--p2)
+  );
+  background-size: 100% calc(var(--row-h) + var(--row-gap));
+  background-repeat: repeat-y;
+}
+
+.shelf__section + .shelf__section {
+  margin-top: 1.25rem;
+}
+
+.shelf__label {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.25rem 0.75rem 0.5rem;
+  font-family: var(--win-font-pixel);
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
-.shelf-toolbar__text {
-  max-width: 65ch;
-  line-height: 1.5;
-}
-
-.shelf-toolbar__muted {
-  font-size: 0.875rem;
+.shelf__count {
+  font-family: var(--win-font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--win-muted);
 }
 
-.stats {
+.book {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-rows: var(--cover-h) var(--plank-h) auto auto;
+  height: 100%;
+  color: var(--win-ink);
+  text-decoration: none;
 }
 
-@container (min-width: 34rem) {
-  .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.book:focus-visible {
+  outline: 1px dotted var(--win-ink);
+  outline-offset: 2px;
 }
 
-.stats__item {
-  padding: 0.625rem 0.875rem;
+/* A cover stands on the plank: square-cornered, with a hard 1px edge. */
+.book__cover {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-color: var(--win-face-shade);
+  box-shadow: inset 0 0 0 1px var(--win-shadow);
 }
 
-.stats__label {
-  font-size: 0.875rem;
+.book__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.stats__value {
-  font-family: var(--win-font-pixel);
-  font-size: 1.75rem;
+.book__placeholder {
+  width: 2rem;
+  height: 2rem;
+}
+
+.book__title {
+  grid-row: 3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--win-link);
+  text-underline-offset: 2px;
 }
 
-.shelf {
-  padding: 2px;
+.book:hover .book__title {
+  text-decoration: underline;
+}
+
+.book__meta {
+  grid-row: 4;
+  white-space: nowrap;
+  font-family: var(--win-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--win-muted);
 }
 
 .shelf__state {
@@ -1113,7 +1048,6 @@ onMounted(() => {
   gap: 0.5rem;
   padding: 3rem 1rem;
   text-align: center;
-  background-color: var(--win-field);
 }
 
 .shelf__state-icon {
@@ -1128,112 +1062,25 @@ onMounted(() => {
   color: var(--win-muted);
 }
 
-/* Covers are the focus: as many columns as the window allows. */
-.shelf__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  gap: 1rem 0.75rem;
-  padding: 0.875rem;
-  background-color: var(--win-field);
-}
-
-.shelf__item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  height: 100%;
-  padding: 0.25rem;
-  color: var(--win-ink);
-  text-decoration: none;
-}
-
-.shelf__item:focus-visible {
-  outline: 1px dotted var(--win-ink);
-  outline-offset: 1px;
-}
-
-.shelf__cover {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  padding: 2px;
-  background-color: var(--win-face-shade);
-  box-shadow:
-    inset -1px -1px 0 var(--win-light),
-    inset 1px 1px 0 var(--win-shadow);
-}
-
-.shelf__cover-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.shelf__cover-placeholder {
-  width: 2rem;
-  height: 2rem;
-}
-
-.shelf__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  /* Always two lines tall, so badges and numbers line up across a row. */
-  min-height: calc(2 * 1.3em);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--win-link);
-  text-underline-offset: 2px;
-}
-
-.shelf__item:hover .shelf__title {
-  text-decoration: underline;
-}
-
-.shelf__numbers {
-  display: flex;
-  flex-direction: column;
-  margin-top: auto;
-  white-space: nowrap;
-  font-family: var(--win-font-mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--win-muted);
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  background-color: var(--win-face);
-  color: var(--win-ink);
-  font-family: var(--win-font-pixel);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  box-shadow: inset 0 0 0 1px var(--win-shadow);
-}
-
-.status-badge.is-current {
-  background-color: var(--win-sakura-soft);
-  box-shadow: inset 0 0 0 1px var(--win-sakura-ink);
-}
-
-.status-badge.is-done {
-  background-color: var(--win-face-shade);
-}
-
 /* ---------- Blinkies ---------- */
 
-.blinkies {
+.blinkies__note {
+  margin: 0.25rem 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.blinkies__files {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  padding: 1.25rem 1rem;
-  background-color: var(--win-field);
+  gap: 1rem 1.25rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.blinkies__file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .blinkies__img {
@@ -1246,46 +1093,20 @@ onMounted(() => {
   transform: scale(1.06);
 }
 
-/* Narrow windows: the three tabs share one row (labels wrap inside them),
-   and the shelf turns into a list with a small cover beside each entry. */
-@container (max-width: 26rem) {
-  .hobbies__tab {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 0.375rem;
-    white-space: normal;
-    text-align: center;
-  }
+.blinkies__name {
+  font-family: var(--win-font-pixel);
+  font-size: 0.8125rem;
+}
 
-  .hobbies__tab:not(.is-selected) + .hobbies__tab:not(.is-selected) {
-    margin-left: 0;
-  }
+/* ---------- vn.txt ---------- */
 
-  .shelf__grid {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-    padding: 0.375rem;
-  }
-
-  .shelf__item {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .shelf__cover {
-    grid-row: 1 / span 3;
-    align-self: start;
-  }
-
-  .shelf__item > :not(.shelf__cover) {
-    grid-column: 2;
-  }
-
-  .shelf__title {
-    min-height: 0;
-  }
+.textfile {
+  margin: 0.25rem 0.5rem;
+  max-width: 75ch;
+  font-family: var(--win-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1294,4 +1115,3 @@ onMounted(() => {
   }
 }
 </style>
-
