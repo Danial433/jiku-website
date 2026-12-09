@@ -6,9 +6,8 @@ import { DESK_API } from "@/composables/useDeskNotes";
 | Fun Fact of the Day: today's owner-published fact
 |--------------------------------------------------------------------------
 |
-| "Today" is the visitor's own local date (YYYY-MM-DD), the same day the
-| startup popup uses to remember that it showed today's fact. Shared state,
-| so the Fun Fact window and the startup popup use one fetch per day.
+| "Today" is the visitor's own local date (YYYY-MM-DD). Shared state, so the
+| Desk Journal's fact tab fetches once per day.
 |
 */
 

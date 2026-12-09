@@ -171,6 +171,7 @@ import { useMusicPlayer } from "@/composables/useMusicPlayer";
 import { available } from "@/data/luckyStarBox";
 import CompanionsTray from "@/components/companions/CompanionsTray.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
+import { useExplorer } from "@/composables/useExplorer";
 import { useCompanions } from "@/composables/useCompanions";
 import { useTheme } from "@/composables/useTheme";
 
@@ -183,6 +184,7 @@ const route = useRoute();
 const { running, activeId, open, focus, minimize } = useWindowManager();
 const { viewport } = useCompanions();
 const { openDisplayProperties } = useTheme();
+const { current: explorerFolder } = useExplorer();
 const { player } = useMusicPlayer();
 
 const launcherIconSrc = `${import.meta.env.BASE_URL}launcher-konata.png`;
@@ -198,10 +200,10 @@ function appTitle(id) {
     home: desk.value.home,
     projects: t.value.home.projectsTitle,
     hobbies: desk.value.hobbies,
-    computer: t.value.computer.title,
+    // The one Explorer is titled after its open folder, as in Windows.
+    computer: explorerFolder.value.label,
     cast: t.value.cast.title,
     desk: t.value.deskNotes.title,
-    fact: t.value.funFact.title,
     editor: t.value.deskEditor.title,
     notes: t.value.computer.fusenTitle,
     player: t.value.computer.playerTitle,
@@ -217,11 +219,10 @@ const menuApps = computed(() =>
     ["computer", shortcutIcon("computer")],
     ["home", jikuIcon("text-file")],
     ["projects", shortcutIcon("folder")],
-    ["hobbies", shortcutIcon("games")],
+    ["hobbies", shortcutIcon("folder")],
     ["cast", jikuIcon("cast")],
-    ["desk", jikuIcon("desk-notes")],
-    ["fact", jikuIcon("fun-fact")]
-  ].map(([id, image]) => ({ key: id, label: appTitle(id), image }))
+    ["desk", jikuIcon("desk-notes")]
+  ].map(([id, image]) => ({ key: id, label: id === "computer" ? t.value.computer.title : appTitle(id), image }))
 );
 
 const menuOpen = ref(false);

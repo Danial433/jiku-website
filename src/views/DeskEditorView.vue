@@ -1,6 +1,6 @@
 <template>
   <!--
-    Desk Editor (entrance → Owner Logon…): the owner writes Desk Notes and daily
+    Desk Editor (owner bookmark ?desk-editor=1): the owner writes Desk Notes and daily
     facts here. Opens on the sign-in state; only after the Worker confirms the
     Cloudflare Access session (GET /admin/me) do the editors appear. If the
     session expires mid-edit the editors stay mounted (text kept) and a banner

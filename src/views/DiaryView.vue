@@ -1,8 +1,10 @@
 <template>
   <!--
-    Hobbies.exe (Jiku OS): an Explorer window on C:\Jiku\Hobbies, with the same
-    toolbar, large-icon list, keyboard and status bar as My Computer. The folder
-    holds three things, and each one opens in place (Back returns):
+    Hobbies (Jiku OS): the C:\Jiku\Hobbies part of the one Explorer (My
+    Computer shows this view while it is inside Hobbies), with the same
+    toolbar, large-icon list, keyboard and status bar. Navigation is the
+    shared Explorer state (useExplorer.js): Up from Hobbies goes to C:\Jiku.
+    The folder holds three things, and each one opens in place (Back returns):
       manga shelf   the live AniList collection as a literal bookshelf,
                     one plank per reading status
       blinkies      the 9 blinkies as files
@@ -192,10 +194,11 @@ let hobbiesCount = 0;
 </script>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onActivated, onMounted, ref } from "vue";
 import { Icon } from "@iconify/vue";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
+import { addressOf, childrenOf, inHobbies, useExplorer } from "@/composables/useExplorer";
 
 const { currentLanguage } = useLanguage();
 
@@ -227,8 +230,6 @@ const ui = computed(() => {
   return isFrench
     ? {
         up: "Dossier parent",
-        mangaShelf: "étagère manga",
-        blinkies: "blinkies",
         refresh: "Actualiser",
         loadError: "Impossible de charger la liste AniList",
         tryAgain: "Réessayer",
@@ -249,8 +250,6 @@ const ui = computed(() => {
       }
     : {
         up: "Up one level",
-        mangaShelf: "manga shelf",
-        blinkies: "blinkies",
         refresh: "Refresh",
         loadError: "Unable to load the AniList list",
         tryAgain: "Try again",
@@ -277,24 +276,11 @@ const ui = computed(() => {
 |--------------------------------------------------------------------------
 */
 
-const shortcutIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.png`;
-const jikuIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.svg`;
-
 // Home's 16x16 manga icon, the shelf's placeholder for a missing cover.
 const mangaIcon = `${import.meta.env.BASE_URL}interest-icons/manga.png`;
 
-const folders = computed(() => ({
-  hobbies: { label: "C:\\Jiku\\Hobbies", icon: shortcutIcon("folder"), parent: null },
-  manga: { label: ui.value.mangaShelf, icon: shortcutIcon("folder"), parent: "hobbies" },
-  blinkies: { label: ui.value.blinkies, icon: shortcutIcon("folder"), parent: "hobbies" },
-  vn: { label: "vn.txt", icon: jikuIcon("text-file"), parent: "hobbies" }
-}));
-
-const items = computed(() => [
-  { key: "manga", label: ui.value.mangaShelf, icon: shortcutIcon("folder") },
-  { key: "blinkies", label: ui.value.blinkies, icon: shortcutIcon("folder") },
-  { key: "vn", label: "vn.txt", icon: jikuIcon("text-file") }
-]);
+// manga shelf, blinkies, vn.txt: the Hobbies folder in the shared tree.
+const items = computed(() => childrenOf("hobbies").map((node) => ({ key: node.id, label: node.label, icon: node.icon })));
 
 /*
 |--------------------------------------------------------------------------
@@ -302,17 +288,9 @@ const items = computed(() => [
 |--------------------------------------------------------------------------
 */
 
-const location = ref("hobbies");
-const selected = ref(null);
-const history = ref([]); // [{ location, selected }], newest last
+const { location, selected, history, current, navigate: go, goBack: back, goUp: up } = useExplorer();
 
-const current = computed(() => folders.value[location.value]);
-
-const addressPath = computed(() => {
-  const parts = [];
-  for (let id = location.value; id; id = folders.value[id].parent) parts.unshift(folders.value[id].label);
-  return parts.join("\\");
-});
+const addressPath = computed(() => addressOf(location.value));
 
 const statusText = computed(() => {
   if (location.value === "hobbies") return ex.value.objects.replace("{n}", items.value.length);
@@ -321,26 +299,26 @@ const statusText = computed(() => {
 });
 
 function navigate(to, select = null) {
-  if (to === location.value) return;
-  history.value.push({ location: location.value, selected: selected.value });
-  location.value = to;
-  selected.value = select;
+  go(to, select);
   focusItem(select);
 }
 
+// Back may leave Hobbies; My Computer then takes focus over.
 function goBack() {
-  const previous = history.value.pop();
-  if (!previous) return;
-  location.value = previous.location;
-  selected.value = previous.selected;
-  focusItem(previous.selected);
+  const previous = back();
+  if (previous) focusItem(previous.selected);
 }
 
-// Up selects the folder you came from, as Explorer does.
+// Up selects the folder you came from, as Explorer does (Up from Hobbies
+// itself goes to C:\Jiku, where My Computer takes over).
 function goUp() {
-  const parent = current.value.parent;
-  if (parent) navigate(parent, location.value);
+  const from = location.value;
+  up();
+  focusItem(from);
 }
+
+// Entering Hobbies (from a shortcut or by browsing): focus its contents.
+onActivated(() => focusItem(selected.value));
 
 function openItem(item) {
   selected.value = item.key;
@@ -368,6 +346,7 @@ const focusKey = computed(() =>
 
 function focusItem(key) {
   nextTick(() => {
+    if (!inHobbies(location.value)) return;
     const k = key ?? focusKey.value;
     const target = location.value === "hobbies" && k && rootRef.value?.querySelector(`[data-item="${k}"]`);
     // Inside a file or subfolder there is no icon list: focus the view, so it

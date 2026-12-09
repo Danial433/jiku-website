@@ -1,17 +1,22 @@
 <template>
   <!--
-    My Computer (Jiku OS): two virtual drives of curated site content, never
-    the visitor's own files.
-      JIKU (C:)            START HERE.TXT (opens Home), My Projects (opens the
-                           Projects window), My Pictures (empty for now)
-      Lucky Star BOX (D:)  the desktop accessories that work in the browser
-    Same interaction as the Projects explorer: a click selects, a double-click,
-    Enter or a tap opens. Back (button, Backspace, Alt+Left) and Up return.
+    My Computer (Jiku OS): the one Explorer. It browses the shared tree in
+    useExplorer.js (two virtual drives of curated site content, never the
+    visitor's own files); the desktop and Start shortcuts open it at a folder.
+      C:\My Projects\<project>  the project's details (ProjectDetails.vue)
+      C:\Jiku\Hobbies           the Hobbies folder view (DiaryView.vue), kept
+                                alive so the manga shelf survives a trip up
+    A click selects, a double-click, Enter or a tap opens. Back (button,
+    Backspace, Alt+Left) retraces the actual visits; Up (Alt+Up) goes to the
+    parent, also after a shortcut opened a folder directly.
   -->
-  <div ref="rootRef" class="explorer" tabindex="-1" @keydown="onRootKeydown">
+  <KeepAlive>
+    <DiaryView v-if="inHobbies(location)" />
+  </KeepAlive>
+  <div v-if="!inHobbies(location)" ref="rootRef" class="explorer" tabindex="-1" @keydown="onRootKeydown">
     <!-- Toolbar: Back, Up, address bar -->
     <div class="explorer__toolbar">
-      <button type="button" class="win-btn" :disabled="!history.length" @click="goBack">
+      <button type="button" class="win-btn" :disabled="!history.length" @click="back">
         <Icon icon="pixelarticons:arrow-left" class="h-4 w-4 shrink-0" aria-hidden="true" />
         {{ ex.back }}
       </button>
@@ -21,7 +26,7 @@
         :disabled="!current.parent"
         :aria-label="c.up"
         :title="c.up"
-        @click="goUp"
+        @click="up"
       >
         <Icon icon="pixelarticons:arrow-up" class="h-4 w-4 shrink-0" aria-hidden="true" />
       </button>
@@ -30,45 +35,51 @@
         <span :id="ids.address" class="explorer__address-label">{{ ex.address }}</span>
         <output class="win-field explorer__address-field" :aria-labelledby="ids.address" aria-live="polite">
           <img :src="current.icon" width="16" height="16" alt="" class="explorer__icon-sm" />
-          <span class="truncate">{{ addressPath }}</span>
+          <span class="truncate">{{ addressOf(location) }}</span>
         </output>
       </div>
     </div>
 
     <div class="explorer__view bevel-sunken">
-      <!-- Start here cue (My Computer) and the disc's label (D:) -->
-      <p v-if="location === 'computer'" class="explorer__cue">
-        <img :src="jikuIcon('text-file')" width="16" height="16" alt="" class="explorer__icon-sm" />
-        {{ c.startCue }}
-      </p>
-      <p v-else-if="location === 'd'" class="explorer__intro">{{ c.discIntro }}</p>
+      <!-- A project folder: its details -->
+      <ProjectDetails v-if="current.project" :key="location" ref="detailsRef" :node="current" />
 
-      <ul
-        v-if="items.length"
-        role="listbox"
-        :aria-label="current.label"
-        :aria-describedby="ids.hint"
-        class="explorer__items"
-      >
-        <li
-          v-for="(item, i) in items"
-          :key="item.key"
-          role="option"
-          :aria-selected="item.key === selected ? 'true' : 'false'"
-          :tabindex="item.key === focusKey ? 0 : -1"
-          :data-item="item.key"
-          class="explorer__item"
-          @pointerdown="pointerType = $event.pointerType"
-          @click="onItemClick(item)"
-          @dblclick="openItem(item)"
-          @keydown="onItemKeydown($event, i)"
+      <template v-else>
+        <!-- First-visit hint (My Computer, once per browser) and the folder intros -->
+        <p v-if="location === 'computer' && showHint" class="explorer__cue">
+          <img :src="textFileIcon" width="16" height="16" alt="" class="explorer__icon-sm" />
+          {{ c.startCue }}
+        </p>
+        <p v-else-if="location === 'd'" class="explorer__intro">{{ c.discIntro }}</p>
+        <p v-else-if="location === 'projects'" class="explorer__intro">{{ t.home.projectsSubtitle }}</p>
+
+        <ul
+          v-if="items.length"
+          role="listbox"
+          :aria-label="current.label"
+          :aria-describedby="ids.hint"
+          class="explorer__items"
         >
-          <img :src="item.icon" width="32" height="32" alt="" draggable="false" class="explorer__icon-lg" />
-          <span class="explorer__item-label">{{ item.label }}</span>
-        </li>
-      </ul>
-      <p v-else class="explorer__empty">{{ c.empty }}</p>
-      <p :id="ids.hint" class="sr-only">{{ ex.openHint }}</p>
+          <li
+            v-for="(item, i) in items"
+            :key="item.id"
+            role="option"
+            :aria-selected="item.id === selected ? 'true' : 'false'"
+            :tabindex="item.id === focusKey ? 0 : -1"
+            :data-item="item.id"
+            class="explorer__item"
+            @pointerdown="pointerType = $event.pointerType"
+            @click="onItemClick(item)"
+            @dblclick="openItem(item)"
+            @keydown="onItemKeydown($event, i)"
+          >
+            <img :src="item.iconLg ?? item.icon" width="32" height="32" alt="" draggable="false" class="explorer__icon-lg" />
+            <span class="explorer__item-label">{{ item.label }}</span>
+          </li>
+        </ul>
+        <p v-else class="explorer__empty">{{ c.empty }}</p>
+        <p :id="ids.hint" class="sr-only">{{ ex.openHint }}</p>
+      </template>
     </div>
 
     <!-- Status bar -->
@@ -80,15 +91,32 @@
 
 <script>
 let computerCount = 0;
+
+/*
+  "Try and look around": shown the first time a visitor actually sees the
+  My Computer root, then never again in this browser (not on Back, reopen,
+  reload or a language switch). "showing" lasts until they leave the root
+  or close the window. If storage is blocked it lasts for this visit only.
+*/
+const HINT_KEY = "jiku-computer-hint-seen";
+let hintState = "unseen"; // unseen | showing | done
+try {
+  if (localStorage.getItem(HINT_KEY)) hintState = "done";
+} catch {
+  // Storage blocked: treat as a first visit.
+}
 </script>
 
 <script setup>
-import { computed, nextTick, ref } from "vue";
+import { computed, defineAsyncComponent, nextTick, onUnmounted, ref, watch } from "vue";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 import { useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
-import { available, typingAssets } from "@/data/luckyStarBox";
+import { addressOf, childrenOf, inHobbies, useExplorer } from "@/composables/useExplorer";
+import ProjectDetails from "@/components/ProjectDetails.vue";
+
+const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
 
 const { currentLanguage } = useLanguage();
 const t = computed(() => text[currentLanguage.value]);
@@ -97,98 +125,80 @@ const c = computed(() => t.value.computer);
 
 const { open: openApp } = useWindowManager();
 const { viewport, setVisible } = useCompanions();
+const { location, selected, history, current, navigate, goBack, goUp } = useExplorer();
 
 const n = ++computerCount;
 const ids = { address: `computer-address-${n}`, hint: `computer-hint-${n}` };
 
 const rootRef = ref(null);
+const detailsRef = ref(null);
+const message = ref("");
 
-// The desktop shortcut icons (public/jiku-icons/*.png) and the other Jiku OS
-// pixel icons (public/jiku-icons/*.svg).
-const shortcutIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.png`;
-const jikuIcon = (name) => `${import.meta.env.BASE_URL}jiku-icons/${name}.svg`;
+const textFileIcon = `${import.meta.env.BASE_URL}jiku-icons/text-file.svg`;
 
-// ---------- Folders and their contents ----------
+const items = computed(() => childrenOf(location.value));
 
-const folders = computed(() => ({
-  computer: { label: c.value.title, icon: shortcutIcon("computer"), parent: null },
-  c: { label: c.value.driveC, icon: jikuIcon("drive-c"), parent: "computer" },
-  pictures: { label: c.value.myPictures, icon: shortcutIcon("folder"), parent: "c" },
-  d: { label: c.value.driveD, icon: jikuIcon("drive-d"), parent: "computer" }
-}));
+const statusText = computed(() => {
+  const project = current.value.project;
+  if (project) return `${project.status} · ${project.progress}%`;
+  return message.value || ex.value.objects.replace("{n}", items.value.length);
+});
 
-// Item kinds: folder (navigates), app (opens a window), companion (shows a
-// desktop accessory that already exists).
-const contents = computed(() => ({
-  computer: [
-    { key: "c", label: c.value.driveC, icon: jikuIcon("drive-c"), folder: "c" },
-    { key: "d", label: c.value.driveD, icon: jikuIcon("drive-d"), folder: "d" }
-  ],
-  c: [
-    { key: "start-here", label: c.value.startHere, icon: jikuIcon("text-file"), app: "home" },
-    { key: "my-projects", label: c.value.myProjects, icon: shortcutIcon("folder"), app: "projects" },
-    { key: "pictures", label: c.value.myPictures, icon: shortcutIcon("folder"), folder: "pictures" }
-  ],
-  pictures: [],
-  d: [
-    // Only the programs whose original files are on this machine (see src/data/luckyStarBox.js).
-    ...[
-      { key: "notes", label: c.value.stickyNotes, icon: jikuIcon("sticky-note"), app: "notes" },
-      { key: "player", label: c.value.mediaPlayer, icon: jikuIcon("media-player"), app: "player" },
-      { key: "typing1", label: c.value.typing1, icon: typingAssets.icon, app: "typing1" },
-      { key: "typing3", label: c.value.typing3, icon: typingAssets.icon, app: "typing3" }
-    ].filter((item) => available[item.app]),
-    { key: "clock", label: c.value.clock, icon: jikuIcon("clock"), companion: "clock" },
-    { key: "calendar", label: c.value.calendar, icon: jikuIcon("calendar"), companion: "calendar" }
-  ]
-}));
+// ---------- First-visit hint ----------
+
+const showHint = ref(false);
+
+watch(
+  location,
+  (id) => {
+    if (id === "computer" && hintState === "unseen") {
+      hintState = "showing";
+      try {
+        localStorage.setItem(HINT_KEY, "1");
+      } catch {
+        // Storage blocked: remembered for this visit only.
+      }
+    } else if (id !== "computer" && hintState === "showing") {
+      hintState = "done";
+    }
+    showHint.value = hintState === "showing";
+  },
+  { immediate: true }
+);
+
+onUnmounted(() => {
+  if (hintState === "showing") hintState = "done";
+});
 
 // ---------- Navigation ----------
 
-const location = ref("computer");
-const selected = ref(null);
-const history = ref([]); // [{ location, selected }], newest last
-const message = ref("");
-
-const current = computed(() => folders.value[location.value]);
-const items = computed(() => contents.value[location.value]);
-
-const addressPath = computed(() => {
-  const parts = [];
-  for (let id = location.value; id; id = folders.value[id].parent) parts.unshift(folders.value[id].label);
-  return parts.join("\\");
+watch(location, (to, from) => {
+  message.value = "";
+  // Back up out of Hobbies: this view takes over again, focus the item.
+  if (inHobbies(from) && !inHobbies(to)) focusItem(selected.value);
 });
 
-const statusText = computed(() => message.value || ex.value.objects.replace("{n}", items.value.length));
-
-function navigate(to, select = null) {
-  if (to === location.value) return;
-  history.value.push({ location: location.value, selected: selected.value });
-  location.value = to;
-  selected.value = select;
-  message.value = "";
-  focusItem(select);
+function go(to, select = null) {
+  navigate(to, select);
+  if (current.value.project) nextTick(() => detailsRef.value?.focus());
+  else focusItem(select);
 }
 
-function goBack() {
-  const previous = history.value.pop();
-  if (!previous) return;
-  location.value = previous.location;
-  selected.value = previous.selected;
-  message.value = "";
-  focusItem(previous.selected);
+function back() {
+  const previous = goBack();
+  if (previous) focusItem(previous.selected);
 }
 
-// Up selects the folder you came from, as Explorer does.
-function goUp() {
-  const parent = current.value.parent;
-  if (parent) navigate(parent, location.value);
+function up() {
+  const from = location.value;
+  goUp();
+  focusItem(from);
 }
 
 function openItem(item) {
-  selected.value = item.key;
-  if (item.folder) {
-    navigate(item.folder);
+  selected.value = item.id;
+  if (item.kind === "folder" || item.kind === "file") {
+    go(item.id);
   } else if (item.app) {
     openApp(item.app, viewport);
   } else if (item.companion) {
@@ -199,13 +209,13 @@ function openItem(item) {
 
 // Backspace and Alt+Left go back, Alt+Up goes up, as in Explorer.
 function onRootKeydown(event) {
-  const back = (event.key === "Backspace" && !event.altKey) || (event.key === "ArrowLeft" && event.altKey);
-  if (back && history.value.length) {
+  const isBack = (event.key === "Backspace" && !event.altKey) || (event.key === "ArrowLeft" && event.altKey);
+  if (isBack && history.value.length) {
     event.preventDefault();
-    goBack();
+    back();
   } else if (event.key === "ArrowUp" && event.altKey && current.value.parent) {
     event.preventDefault();
-    goUp();
+    up();
   }
 }
 
@@ -215,11 +225,12 @@ let pointerType = "mouse";
 
 // The item that takes Tab focus: the selected one, else the first.
 const focusKey = computed(() =>
-  items.value.some((item) => item.key === selected.value) ? selected.value : items.value[0]?.key
+  items.value.some((item) => item.id === selected.value) ? selected.value : items.value[0]?.id
 );
 
 function focusItem(key) {
   nextTick(() => {
+    if (inHobbies(location.value)) return; // DiaryView handles its own focus
     const k = key ?? focusKey.value;
     const target = k && rootRef.value?.querySelector(`[data-item="${k}"]`);
     // An empty folder has no items: keep focus in the window.
@@ -229,7 +240,7 @@ function focusItem(key) {
 
 // A mouse click selects and a double-click opens; a tap opens at once.
 function onItemClick(item) {
-  if (pointerType === "mouse") selected.value = item.key;
+  if (pointerType === "mouse") selected.value = item.id;
   else openItem(item);
 }
 
@@ -242,8 +253,8 @@ function onItemKeydown(event, index) {
   } else if (event.key in moves && !event.altKey) {
     event.preventDefault();
     const next = items.value[Math.min(Math.max(moves[event.key], 0), last)];
-    selected.value = next.key;
-    focusItem(next.key);
+    selected.value = next.id;
+    focusItem(next.id);
   }
 }
 </script>

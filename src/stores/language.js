@@ -1,11 +1,24 @@
 import { ref, computed } from "vue";
 
-const currentLanguage = ref(localStorage.getItem("language") || "en");
+// Storage can be blocked (privacy settings): fall back to English for this visit.
+function readLanguage() {
+  try {
+    return localStorage.getItem("language") || "en";
+  } catch {
+    return "en";
+  }
+}
+
+const currentLanguage = ref(readLanguage());
 
 export function useLanguage() {
   function setLanguage(language) {
     currentLanguage.value = language;
-    localStorage.setItem("language", language);
+    try {
+      localStorage.setItem("language", language);
+    } catch {
+      // Storage blocked: the choice lasts for this visit only.
+    }
   }
 
   function toggleLanguage() {

@@ -14,30 +14,23 @@
         </AppWindow>
       </template>
     </template>
-
-    <!-- Startup popup: a mini sticky note, not the whole app. -->
-    <DeskStickyNote />
   </div>
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, onUnmounted, watch } from "vue";
+import { computed, defineAsyncComponent, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppWindow from "@/components/AppWindow.vue";
-import DeskStickyNote from "@/components/DeskStickyNote.vue";
 import HomeView from "@/views/HomeView.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
-import { runStartupPopups } from "@/composables/useStartupPopups";
+import { explorerRoute, inHobbies, useExplorer } from "@/composables/useExplorer";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 
-const ProjectsView = defineAsyncComponent(() => import("@/views/ProjectsView.vue"));
-const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
 const MyComputerView = defineAsyncComponent(() => import("@/views/MyComputerView.vue"));
 const CastView = defineAsyncComponent(() => import("@/views/CastView.vue"));
 const DeskNotesView = defineAsyncComponent(() => import("@/views/DeskNotesView.vue"));
-const FunFactView = defineAsyncComponent(() => import("@/views/FunFactView.vue"));
 const DeskEditorView = defineAsyncComponent(() => import("@/views/DeskEditorView.vue"));
 const KonataFusen = defineAsyncComponent(() => import("@/components/accessories/KonataFusen.vue"));
 const KonataPlayer = defineAsyncComponent(() => import("@/components/accessories/KonataPlayer.vue"));
@@ -48,17 +41,16 @@ const t = computed(() => text[currentLanguage.value]);
 
 const { windows, activeId, open } = useWindowManager();
 const { viewport } = useCompanions();
+const { current: explorerFolder, location: explorerLocation } = useExplorer();
 const route = useRoute();
 const router = useRouter();
 
 const apps = computed(() => [
   { id: "home", title: t.value.desktop.home, component: HomeView },
-  { id: "projects", title: t.value.home.projectsTitle, component: ProjectsView },
-  { id: "hobbies", title: t.value.desktop.hobbies, component: DiaryView },
-  { id: "computer", title: t.value.computer.title, component: MyComputerView },
+  // The Explorer's title is the open folder's name, as in Windows.
+  { id: "computer", title: explorerFolder.value.label, component: MyComputerView },
   { id: "cast", title: t.value.cast.title, component: CastView },
   { id: "desk", title: t.value.deskNotes.title, component: DeskNotesView },
-  { id: "fact", title: t.value.funFact.title, component: FunFactView },
   { id: "editor", title: t.value.deskEditor.title, component: DeskEditorView },
   { id: "notes", title: t.value.computer.fusenTitle, component: KonataFusen, bare: true },
   { id: "player", title: t.value.computer.playerTitle, component: KonataPlayer, bare: true },
@@ -66,9 +58,10 @@ const apps = computed(() => [
   { id: "typing3", title: t.value.computer.typingTitle, component: LuckyTyping, bare: true, props: { id: "typing3" } }
 ]);
 
-// The address bar follows the active app, so links and reloads land on it.
-watch(activeId, (id) => {
-  const path = id ? APPS[id].route : "/";
+// The address bar follows the active app (and the Explorer's folder), so
+// links and reloads land on it.
+watch([activeId, explorerRoute], ([id]) => {
+  const path = id === "computer" ? explorerRoute.value : id ? APPS[id].route : "/";
   if (route.path !== path) router.replace(path);
 });
 
@@ -79,23 +72,13 @@ if (route.query["desk-editor"] !== undefined) {
   router.replace({ path: route.path, query: {} });
 }
 
-// Once the entrance closes (or at load, if this visit already entered): at
-// most one sticky note, the latest unseen note or today's fun fact. Never
-// while the owner is signing in or writing in the Desk Editor.
-function startupPopups() {
-  runStartupPopups({
-    busy: () => windows.editor.state !== "closed" || route.query["desk-editor"] !== undefined
-  });
-}
-if (sessionStorage.getItem("jiku-entered") === "true") startupPopups();
-else window.addEventListener("jiku-entered", startupPopups, { once: true });
-onUnmounted(() => window.removeEventListener("jiku-entered", startupPopups));
-
-// A direct link or Back/Forward to an app page opens that app.
+// A direct link or Back/Forward to an app page opens that app. /hobbies is
+// already showing while the active Explorer is anywhere inside Hobbies.
 watch(
   () => route.meta.app,
   (app) => {
-    if (app && activeId.value !== app) open(app, viewport);
+    const showing = app === "hobbies" ? activeId.value === "computer" && inHobbies(explorerLocation.value) : activeId.value === app;
+    if (app && !showing) open(app, viewport);
   },
   { immediate: true }
 );

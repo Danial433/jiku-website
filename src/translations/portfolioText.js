@@ -66,6 +66,8 @@ export const text = {
       startHere: "COMMENCER ICI.TXT",
       myProjects: "Mes projets",
       myPictures: "Mes images",
+      programFiles: "Program Files",
+      mangaShelf: "étagère manga",
       empty: "Ce dossier est vide.",
       startCue: "Essayez de jeter un œil",
       discIntro: "Les accessoires de bureau du Lucky Star BOX, refaits pour le navigateur.",
@@ -96,7 +98,7 @@ export const text = {
       label: "Bureau",
       home: "Accueil",
       computer: "Poste de travail",
-      hobbies: "Hobbies.exe",
+      hobbies: "Hobbies",
       projects: "Projets",
       display: "Propriétés d’affichage",
       iconHint: "Appuyez ou faites Entrée pour ouvrir.",
@@ -214,12 +216,12 @@ export const text = {
       }
     },
 
-    // Desk Notes (DeskNotesView.vue)
+    // Desk Journal (DeskNotesView.vue): notes, then today's fact
     deskNotes: {
-      title: "Notes de bureau",
-      tabsLabel: "Notes de bureau",
-      tabLatest: "Dernière note",
-      tabPast: "Anciennes notes",
+      title: "Journal de bureau",
+      tabsLabel: "Journal de bureau",
+      tabNotes: "Notes",
+      tabFact: "Anecdote du jour",
       from: "Un mot de Danial",
       loading: "Chargement des notes…",
       failed: "Impossible de charger les notes.",
@@ -227,21 +229,15 @@ export const text = {
       empty: "Rien sur le bureau pour l’instant.",
       listLabel: "Anciennes notes, de la plus récente à la plus ancienne",
       back: "Retour à la liste",
-      openApp: "Ouvrir {app}",
-      autoShow: "Me montrer les nouvelles notes quand je passe",
-      openFull: "Ouvrir les notes de bureau",
-      dismiss: "Fermer le pense-bête"
+      openApp: "Ouvrir {app}"
     },
 
-    // Fun Fact of the Day (FunFactView.vue)
+    // Fun Fact of the Day (the Desk Journal's second tab)
     funFact: {
-      title: "Anecdote du jour",
       loading: "Chargement de l’anecdote…",
       failed: "Impossible de charger l’anecdote du jour.",
       retry: "Réessayer",
-      empty: "Pas d’anecdote aujourd’hui.",
-      autoShow: "Me montrer l’anecdote quand je passe",
-      close: "Fermer"
+      empty: "Pas d’anecdote aujourd’hui."
     },
 
     // Desk Editor (DeskEditorView.vue): owner only
@@ -307,8 +303,7 @@ export const text = {
     entrance: {
       title: "Bienvenue sur mon bureau.",
       message: "Entre et jette un œil.",
-      guest: "Entrer en invité",
-      owner: "Connexion propriétaire…"
+      guest: "Entrer en invité"
     },
     taskbar: {
       label: "Barre des tâches",
@@ -605,6 +600,8 @@ export const text = {
       startHere: "START HERE.TXT",
       myProjects: "My Projects",
       myPictures: "My Pictures",
+      programFiles: "Program Files",
+      mangaShelf: "manga shelf",
       empty: "This folder is empty.",
       startCue: "Try and look around",
       discIntro: "Desktop accessories from the Lucky Star BOX, rebuilt for the browser.",
@@ -635,7 +632,7 @@ export const text = {
       label: "Desktop",
       home: "Home",
       computer: "My Computer",
-      hobbies: "Hobbies.exe",
+      hobbies: "Hobbies",
       projects: "Projects",
       display: "Display Properties",
       iconHint: "Tap or press Enter to open.",
@@ -753,12 +750,12 @@ export const text = {
       }
     },
 
-    // Desk Notes (DeskNotesView.vue)
+    // Desk Journal (DeskNotesView.vue): notes, then today's fact
     deskNotes: {
-      title: "Desk Notes",
-      tabsLabel: "Desk Notes",
-      tabLatest: "Latest note",
-      tabPast: "Past notes",
+      title: "Desk Journal",
+      tabsLabel: "Desk Journal",
+      tabNotes: "Notes",
+      tabFact: "Today’s fact",
       from: "A note from Danial",
       loading: "Loading notes…",
       failed: "Couldn’t load the notes.",
@@ -766,21 +763,15 @@ export const text = {
       empty: "Nothing on the desk yet.",
       listLabel: "Past notes, newest first",
       back: "Back to list",
-      openApp: "Open {app}",
-      autoShow: "Show me new notes when I visit",
-      openFull: "Open Desk Notes",
-      dismiss: "Dismiss note"
+      openApp: "Open {app}"
     },
 
-    // Fun Fact of the Day (FunFactView.vue)
+    // Fun Fact of the Day (the Desk Journal's second tab)
     funFact: {
-      title: "Fun Fact of the Day",
       loading: "Loading today’s fact…",
       failed: "Couldn’t load today’s fact.",
       retry: "Retry",
-      empty: "No fun fact today.",
-      autoShow: "Show me the fun fact when I visit",
-      close: "Close"
+      empty: "No fun fact today."
     },
 
     // Desk Editor (DeskEditorView.vue): owner only
@@ -846,8 +837,7 @@ export const text = {
     entrance: {
       title: "Welcome to my desktop.",
       message: "Come in and have a look around.",
-      guest: "Enter as Guest",
-      owner: "Owner Logon…"
+      guest: "Enter as Guest"
     },
     taskbar: {
       label: "Taskbar",

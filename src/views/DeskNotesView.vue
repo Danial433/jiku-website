@@ -1,9 +1,11 @@
 <template>
   <!--
-    Desk Notes (Bulletin.exe) window content: a property sheet with two tabs,
-    the same tab pattern as Hobbies.exe (DiaryView.vue). Latest shows the
-    newest note; Past lists every note by month beside the selected one. In a
-    narrow window the list and the note take turns, with Back to list.
+    Desk Journal window content: the one reader for what Danial publishes, a
+    property sheet with two tabs (same pattern as the Desk Editor). Notes
+    lists every note by month beside the selected one, the newest first;
+    Today's fact is the fact for the visitor's local date. It opens only from
+    Start or a link, never by itself. In a narrow window the list and the
+    note take turns, with Back to list.
   -->
   <div class="desk">
     <div role="tablist" :aria-label="ui.tabsLabel" class="desk__tabs" @keydown="onTabKeydown">
@@ -26,35 +28,22 @@
     </div>
 
     <div class="desk__sheet">
-      <!-- Loading, failure and empty states are shared by both tabs. -->
-      <p v-if="loading && !notes.length" class="desk__status" role="status">{{ ui.loading }}</p>
-      <div v-else-if="failed && !notes.length" class="desk__status" role="alert">
-        <p>{{ ui.failed }}</p>
-        <button type="button" class="win-btn" @click="retry">{{ ui.retry }}</button>
-      </div>
-      <p v-else-if="!notes.length" class="desk__status">{{ ui.empty }}</p>
+      <!-- ===== Notes ===== -->
+      <section
+        v-show="activeTab === 'notes'"
+        id="desk-panel-notes"
+        role="tabpanel"
+        aria-labelledby="desk-tab-notes"
+        class="desk__panel"
+      >
+        <p v-if="loading && !notes.length" class="desk__status" role="status">{{ ui.loading }}</p>
+        <div v-else-if="failed && !notes.length" class="desk__status" role="alert">
+          <p>{{ ui.failed }}</p>
+          <button type="button" class="win-btn" @click="retry">{{ ui.retry }}</button>
+        </div>
+        <p v-else-if="!notes.length" class="desk__status">{{ ui.empty }}</p>
 
-      <template v-else>
-        <!-- ===== Latest ===== -->
-        <section
-          v-show="activeTab === 'latest'"
-          id="desk-panel-latest"
-          role="tabpanel"
-          aria-labelledby="desk-tab-latest"
-          class="desk__panel"
-        >
-          <DeskNotePage :note="latest" />
-        </section>
-
-        <!-- ===== Past notes ===== -->
-        <section
-          v-show="activeTab === 'past'"
-          id="desk-panel-past"
-          role="tabpanel"
-          aria-labelledby="desk-tab-past"
-          class="desk__panel desk__past"
-          :class="{ 'is-reading': reading }"
-        >
+        <div v-else class="desk__past" :class="{ 'is-reading': reading }">
           <nav class="desk__list" :aria-label="ui.listLabel">
             <div v-for="group in months" :key="group.key" class="desk__month">
               <h3 class="desk__month-label">{{ group.label }}</h3>
@@ -82,47 +71,56 @@
             </button>
             <DeskNotePage v-if="selected" ref="pageRef" :key="selected.id" :note="selected" />
           </div>
-        </section>
-      </template>
-    </div>
+        </div>
+      </section>
 
-    <label class="desk__check">
-      <input type="checkbox" :checked="notePopup" @change="setNotePopup($event.target.checked)" />
-      <span>{{ ui.autoShow }}</span>
-    </label>
+      <!-- ===== Today's fact (a date with no fact is not an error) ===== -->
+      <section
+        v-show="activeTab === 'fact'"
+        id="desk-panel-fact"
+        role="tabpanel"
+        aria-labelledby="desk-tab-fact"
+        class="desk__panel"
+      >
+        <article class="fact__card">
+          <time class="fact__date" :datetime="today">{{ todayLabel }}</time>
+          <p v-if="factLoading && !fact" class="fact__status" role="status">{{ factUi.loading }}</p>
+          <div v-else-if="factFailed && !fact" class="fact__status" role="alert">
+            <p>{{ factUi.failed }}</p>
+            <button type="button" class="win-btn" @click="retryFact">{{ factUi.retry }}</button>
+          </div>
+          <p v-else-if="!fact" class="fact__status">{{ factUi.empty }}</p>
+          <p v-else class="fact__text">{{ fact.text }}</p>
+        </article>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, reactive, ref, watch } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import DeskNotePage from "@/components/DeskNotePage.vue";
 import { useDeskNotes } from "@/composables/useDeskNotes";
-import { markNoteSeen, usePopupPreferences } from "@/composables/useStartupPopups";
+import { localDate, useFunFact } from "@/composables/useFunFact";
+import { journalTab } from "@/composables/useWindowManager";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 
 const { currentLanguage } = useLanguage();
 const ui = computed(() => text[currentLanguage.value].deskNotes);
+const factUi = computed(() => text[currentLanguage.value].funFact);
 
-const { notes, latest, loading, failed, retry } = useDeskNotes();
-const { notePopup, setNotePopup } = usePopupPreferences();
-
-// Reading the latest note from Start counts as seen: it won't pop up later.
-watch(
-  latest,
-  (note) => {
-    if (note) markNoteSeen(note.id);
-  },
-  { immediate: true }
-);
+const { notes, loading, failed, retry } = useDeskNotes();
+const { fact, loading: factLoading, failed: factFailed, retry: retryFact } = useFunFact();
 
 // ---------- Tabs (WAI-ARIA tabs: automatic activation, roving tabindex) ----------
 
 const tabs = computed(() => [
-  { key: "latest", label: ui.value.tabLatest },
-  { key: "past", label: ui.value.tabPast }
+  { key: "notes", label: ui.value.tabNotes },
+  { key: "fact", label: ui.value.tabFact }
 ]);
-const activeTab = ref("latest");
+// Shared with the window manager: opening "fact" (old links) picks the fact tab.
+const activeTab = journalTab;
 const tabRefs = reactive({});
 
 async function onTabKeydown(event) {
@@ -141,6 +139,18 @@ async function onTabKeydown(event) {
   await nextTick();
   tabRefs[keys[next]]?.focus();
 }
+
+// ---------- Today's fact ----------
+
+const today = localDate();
+const todayLabel = computed(() => {
+  const [y, m, d] = today.split("-").map(Number);
+  return new Intl.DateTimeFormat(currentLanguage.value === "fr" ? "fr-FR" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date(y, m - 1, d));
+});
 
 // ---------- Past notes ----------
 
@@ -166,7 +176,8 @@ const selectedId = ref(null);
 const selected = computed(() => notes.value.find((n) => n.id === selectedId.value) || notes.value[0] || null);
 
 // Narrow windows: true while a note fills the panel instead of the list.
-const reading = ref(false);
+// Starts on the newest note, so a narrow window opens on it, not the list.
+const reading = ref(true);
 const pageRef = ref(null);
 const itemRefs = reactive({});
 
@@ -338,20 +349,47 @@ async function backToList() {
   gap: 0.625rem;
 }
 
-.desk__check {
-  display: inline-flex;
-  min-height: 2rem;
-  align-items: center;
+/* ---------- Today's fact ---------- */
+
+.fact__card {
+  display: flex;
+  flex-direction: column;
   gap: 0.375rem;
-  margin-top: 0.625rem;
-  font-family: var(--win-font-pixel);
-  font-size: 0.875rem;
+  padding: 0.875rem 1rem;
+  background-color: var(--win-field);
+  box-shadow:
+    inset 1px 1px 0 var(--win-shadow),
+    inset -1px -1px 0 var(--win-light),
+    inset 2px 2px 0 var(--win-dark),
+    inset -2px -2px 0 var(--win-light-2);
 }
 
-.desk__check input {
-  width: 1rem;
-  height: 1rem;
-  accent-color: var(--win-select);
+.fact__date {
+  font-family: var(--win-font-pixel);
+  font-size: 0.875rem;
+  color: var(--win-muted);
+}
+
+.fact__text {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fact__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-family: var(--win-font-pixel);
+}
+
+.fact__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-family: var(--win-font-pixel);
 }
 
 /* Narrow window: the note gets the whole panel, with Back to list. */

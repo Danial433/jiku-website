@@ -94,7 +94,7 @@ const shortcuts = computed(() => [
   {
     key: "hobbies",
     label: desk.value.hobbies,
-    image: icon("games"),
+    image: icon("folder"),
     launch: () => openApp("hobbies", viewport)
   },
   {

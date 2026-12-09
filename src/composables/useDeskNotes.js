@@ -5,8 +5,7 @@ import { computed, ref } from "vue";
 | Desk Notes (Bulletin.exe): published notes, newest first
 |--------------------------------------------------------------------------
 |
-| Shared state, so the reader window and the startup popup
-| (useStartupPopups.js) use one fetch. Published notes come from the Worker (jiku-labs-api, GET /notes).
+| Shared state, so the Desk Journal (DeskNotesView.vue) fetches once per visit. Published notes come from the Worker (jiku-labs-api, GET /notes).
 |
 | Dev only: add ?desk-fixtures=sample, =empty or =fail to the address to use
 | the sample notes in src/data/deskNotesFixtures.js, an empty archive, or a
