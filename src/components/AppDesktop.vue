@@ -14,6 +14,9 @@
         </AppWindow>
       </template>
     </template>
+
+    <!-- Startup popup: a mini sticky note, not the whole app. -->
+    <DeskStickyNote />
   </div>
 </template>
 
@@ -21,6 +24,7 @@
 import { computed, defineAsyncComponent, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppWindow from "@/components/AppWindow.vue";
+import DeskStickyNote from "@/components/DeskStickyNote.vue";
 import HomeView from "@/views/HomeView.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
@@ -76,11 +80,10 @@ if (route.query["desk-editor"] !== undefined) {
 }
 
 // Once the entrance closes (or at load, if this visit already entered): at
-// most one popup, the latest unseen note or today's fun fact. Never while the
-// owner is signing in or writing in the Desk Editor.
+// most one sticky note, the latest unseen note or today's fun fact. Never
+// while the owner is signing in or writing in the Desk Editor.
 function startupPopups() {
   runStartupPopups({
-    open: (id) => open(id, viewport),
     busy: () => windows.editor.state !== "closed" || route.query["desk-editor"] !== undefined
   });
 }

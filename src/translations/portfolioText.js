@@ -228,7 +228,9 @@ export const text = {
       listLabel: "Anciennes notes, de la plus récente à la plus ancienne",
       back: "Retour à la liste",
       openApp: "Ouvrir {app}",
-      autoShow: "Me montrer les nouvelles notes quand je passe"
+      autoShow: "Me montrer les nouvelles notes quand je passe",
+      openFull: "Ouvrir les notes de bureau",
+      dismiss: "Fermer le pense-bête"
     },
 
     // Fun Fact of the Day (FunFactView.vue)
@@ -765,7 +767,9 @@ export const text = {
       listLabel: "Past notes, newest first",
       back: "Back to list",
       openApp: "Open {app}",
-      autoShow: "Show me new notes when I visit"
+      autoShow: "Show me new notes when I visit",
+      openFull: "Open Desk Notes",
+      dismiss: "Dismiss note"
     },
 
     // Fun Fact of the Day (FunFactView.vue)

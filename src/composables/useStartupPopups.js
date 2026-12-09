@@ -7,11 +7,12 @@ import { loadFact, localDate, useFunFact } from "@/composables/useFunFact";
 | Startup popups: the latest unseen note, or today's fun fact
 |--------------------------------------------------------------------------
 |
-| After the entrance closes, open at most ONE window per visit:
-|   1. Desk Notes, if the latest published note hasn't been shown in this
+| After the entrance closes, show at most ONE sticky note per visit
+| (DeskStickyNote.vue, a mini version; the full apps stay in Start):
+|   1. the latest note, if it hasn't been shown in this
 |      browser yet (its stable ID is remembered as soon as it is shown, so
 |      a refresh or a later typo fix doesn't announce it again);
-|   2. otherwise Fun Fact of the Day, if there is a fact for the visitor's
+|   2. otherwise today's fun fact, if there is a fact for the visitor's
 |      local date that hasn't been shown today.
 | Each has its own opt-out. Everything lives in this browser's localStorage
 | (no read receipts anywhere else). Network errors are ignored: the desktop
@@ -66,11 +67,18 @@ export function markFactShown(day = localDate()) {
   write(KEYS.factShown, day);
 }
 
+// The sticky note on screen: { kind: "note", note } or { kind: "fact", fact }.
+const sticky = ref(null);
+
+function dismissSticky() {
+  sticky.value = null;
+}
+
 let ran = false;
 
-// open(id) opens a Jiku OS app; busy() is true while the visitor is signing
-// in or writing (the Desk Editor), which a popup must never interrupt.
-export async function runStartupPopups({ open, busy }) {
+// busy() is true while the visitor is signing in or writing (the Desk
+// Editor), which a popup must never interrupt.
+export async function runStartupPopups({ busy }) {
   if (ran) return;
   ran = true;
 
@@ -82,7 +90,7 @@ export async function runStartupPopups({ open, busy }) {
       if (note && read(KEYS.noteSeen) !== note.id) {
         if (busy()) return;
         markNoteSeen(note.id);
-        open("desk");
+        sticky.value = { kind: "note", note };
         return;
       }
     }
@@ -94,12 +102,16 @@ export async function runStartupPopups({ open, busy }) {
       const { fact } = useFunFact();
       if (fact.value && fact.value.date === today && !busy()) {
         markFactShown(today);
-        open("fact");
+        sticky.value = { kind: "fact", fact: fact.value };
       }
     }
   } catch {
     // Never block the desktop over a popup.
   }
+}
+
+export function useStickyNote() {
+  return { sticky, dismissSticky };
 }
 
 export function usePopupPreferences() {
