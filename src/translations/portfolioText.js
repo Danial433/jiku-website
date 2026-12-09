@@ -227,7 +227,19 @@ export const text = {
       empty: "Rien sur le bureau pour l’instant.",
       listLabel: "Anciennes notes, de la plus récente à la plus ancienne",
       back: "Retour à la liste",
-      openApp: "Ouvrir {app}"
+      openApp: "Ouvrir {app}",
+      autoShow: "Me montrer les nouvelles notes quand je passe"
+    },
+
+    // Fun Fact of the Day (FunFactView.vue)
+    funFact: {
+      title: "Anecdote du jour",
+      loading: "Chargement de l’anecdote…",
+      failed: "Impossible de charger l’anecdote du jour.",
+      retry: "Réessayer",
+      empty: "Pas d’anecdote aujourd’hui.",
+      autoShow: "Me montrer l’anecdote quand je passe",
+      close: "Fermer"
     },
 
     // Desk Editor (DeskEditorView.vue): owner only
@@ -752,7 +764,19 @@ export const text = {
       empty: "Nothing on the desk yet.",
       listLabel: "Past notes, newest first",
       back: "Back to list",
-      openApp: "Open {app}"
+      openApp: "Open {app}",
+      autoShow: "Show me new notes when I visit"
+    },
+
+    // Fun Fact of the Day (FunFactView.vue)
+    funFact: {
+      title: "Fun Fact of the Day",
+      loading: "Loading today’s fact…",
+      failed: "Couldn’t load today’s fact.",
+      retry: "Retry",
+      empty: "No fun fact today.",
+      autoShow: "Show me the fun fact when I visit",
+      close: "Close"
     },
 
     // Desk Editor (DeskEditorView.vue): owner only

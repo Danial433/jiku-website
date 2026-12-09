@@ -18,12 +18,13 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, watch } from "vue";
+import { computed, defineAsyncComponent, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppWindow from "@/components/AppWindow.vue";
 import HomeView from "@/views/HomeView.vue";
 import { APPS, useWindowManager } from "@/composables/useWindowManager";
 import { useCompanions } from "@/composables/useCompanions";
+import { runStartupPopups } from "@/composables/useStartupPopups";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 
@@ -32,6 +33,7 @@ const DiaryView = defineAsyncComponent(() => import("@/views/DiaryView.vue"));
 const MyComputerView = defineAsyncComponent(() => import("@/views/MyComputerView.vue"));
 const CastView = defineAsyncComponent(() => import("@/views/CastView.vue"));
 const DeskNotesView = defineAsyncComponent(() => import("@/views/DeskNotesView.vue"));
+const FunFactView = defineAsyncComponent(() => import("@/views/FunFactView.vue"));
 const DeskEditorView = defineAsyncComponent(() => import("@/views/DeskEditorView.vue"));
 const KonataFusen = defineAsyncComponent(() => import("@/components/accessories/KonataFusen.vue"));
 const KonataPlayer = defineAsyncComponent(() => import("@/components/accessories/KonataPlayer.vue"));
@@ -52,6 +54,7 @@ const apps = computed(() => [
   { id: "computer", title: t.value.computer.title, component: MyComputerView },
   { id: "cast", title: t.value.cast.title, component: CastView },
   { id: "desk", title: t.value.deskNotes.title, component: DeskNotesView },
+  { id: "fact", title: t.value.funFact.title, component: FunFactView },
   { id: "editor", title: t.value.deskEditor.title, component: DeskEditorView },
   { id: "notes", title: t.value.computer.fusenTitle, component: KonataFusen, bare: true },
   { id: "player", title: t.value.computer.playerTitle, component: KonataPlayer, bare: true },
@@ -71,6 +74,19 @@ if (route.query["desk-editor"] !== undefined) {
   open("editor", viewport);
   router.replace({ path: route.path, query: {} });
 }
+
+// Once the entrance closes (or at load, if this visit already entered): at
+// most one popup, the latest unseen note or today's fun fact. Never while the
+// owner is signing in or writing in the Desk Editor.
+function startupPopups() {
+  runStartupPopups({
+    open: (id) => open(id, viewport),
+    busy: () => windows.editor.state !== "closed" || route.query["desk-editor"] !== undefined
+  });
+}
+if (sessionStorage.getItem("jiku-entered") === "true") startupPopups();
+else window.addEventListener("jiku-entered", startupPopups, { once: true });
+onUnmounted(() => window.removeEventListener("jiku-entered", startupPopups));
 
 // A direct link or Back/Forward to an app page opens that app.
 watch(

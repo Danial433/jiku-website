@@ -5,8 +5,8 @@ import { computed, ref } from "vue";
 | Desk Notes (Bulletin.exe): published notes, newest first
 |--------------------------------------------------------------------------
 |
-| Shared state, so the reader window and (later) the startup popup use one
-| fetch. Published notes come from the Worker (jiku-labs-api, GET /notes).
+| Shared state, so the reader window and the startup popup
+| (useStartupPopups.js) use one fetch. Published notes come from the Worker (jiku-labs-api, GET /notes).
 |
 | Dev only: add ?desk-fixtures=sample, =empty or =fail to the address to use
 | the sample notes in src/data/deskNotesFixtures.js, an empty archive, or a
@@ -21,6 +21,7 @@ const notes = ref([]);
 const loading = ref(false);
 const failed = ref(false);
 let loaded = false;
+let pending = null;
 
 async function fetchNotes() {
   const mode = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("desk-fixtures") : null;
@@ -70,7 +71,12 @@ function normalize(note) {
   };
 }
 
-async function load() {
+function load() {
+  pending = run();
+  return pending;
+}
+
+async function run() {
   loading.value = true;
   failed.value = false;
   try {
@@ -86,6 +92,12 @@ async function load() {
   } finally {
     loading.value = false;
   }
+}
+
+// Resolves once the first load has finished (successfully or not).
+export function notesLoaded() {
+  if (!loaded && !loading.value) return load();
+  return pending || Promise.resolve();
 }
 
 export function useDeskNotes() {

@@ -201,6 +201,7 @@ function appTitle(id) {
     computer: t.value.computer.title,
     cast: t.value.cast.title,
     desk: t.value.deskNotes.title,
+    fact: t.value.funFact.title,
     editor: t.value.deskEditor.title,
     notes: t.value.computer.fusenTitle,
     player: t.value.computer.playerTitle,
@@ -218,7 +219,8 @@ const menuApps = computed(() =>
     ["projects", shortcutIcon("folder")],
     ["hobbies", shortcutIcon("games")],
     ["cast", jikuIcon("cast")],
-    ["desk", jikuIcon("desk-notes")]
+    ["desk", jikuIcon("desk-notes")],
+    ["fact", jikuIcon("fun-fact")]
   ]
     .map(([id, image]) => ({ key: id, label: appTitle(id), image }))
     // Admin Login opens the Desk Editor, which handles the real sign-in.

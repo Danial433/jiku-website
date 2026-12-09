@@ -85,13 +85,19 @@
         </section>
       </template>
     </div>
+
+    <label class="desk__check">
+      <input type="checkbox" :checked="notePopup" @change="setNotePopup($event.target.checked)" />
+      <span>{{ ui.autoShow }}</span>
+    </label>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import DeskNotePage from "@/components/DeskNotePage.vue";
 import { useDeskNotes } from "@/composables/useDeskNotes";
+import { markNoteSeen, usePopupPreferences } from "@/composables/useStartupPopups";
 import { useLanguage } from "@/stores/language";
 import { text } from "@/translations/portfolioText";
 
@@ -99,6 +105,16 @@ const { currentLanguage } = useLanguage();
 const ui = computed(() => text[currentLanguage.value].deskNotes);
 
 const { notes, latest, loading, failed, retry } = useDeskNotes();
+const { notePopup, setNotePopup } = usePopupPreferences();
+
+// Reading the latest note from Start counts as seen: it won't pop up later.
+watch(
+  latest,
+  (note) => {
+    if (note) markNoteSeen(note.id);
+  },
+  { immediate: true }
+);
 
 // ---------- Tabs (WAI-ARIA tabs: automatic activation, roving tabindex) ----------
 
@@ -320,6 +336,22 @@ async function backToList() {
   min-width: 0;
   flex-direction: column;
   gap: 0.625rem;
+}
+
+.desk__check {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+  font-family: var(--win-font-pixel);
+  font-size: 0.875rem;
+}
+
+.desk__check input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--win-select);
 }
 
 /* Narrow window: the note gets the whole panel, with Back to list. */
